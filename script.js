@@ -494,10 +494,10 @@ function getDayMasterType(stemIdx) {
 const UI_TEXT = {
   ja: {
     pageTitle: '黒曜先生の四柱推命 - 生年月日から無料鑑定',
-    pageDescription: '生年月日から四柱推命ベースで占う無料診断。占い師「黒曜先生」があなたの本質をズバッと一言で言い切ります。',
+    pageDescription: '生年月日から四柱推命ベースで占う無料診断。占い師「黒曜先生」があなたの本質をズバッと一言で言い切ります。怖がらせる言葉は使いません。',
     eyebrowStart: '四柱推命ベース・無料鑑定',
     startTitle: '生年月日で、黒曜先生があなたを視る',
-    startLeadHtml: '占い師「黒曜先生」が、あなたの本質を<span class="accent">一言で言い切ります。</span>',
+    startLeadHtml: '占い師「黒曜先生」が、あなたの本質を<span class="accent">一言で言い切ります。</span><br>怖がらせることは言いません。',
     nichishuLink: '📖 占う前に、10タイプの結果例を見る',
     labelBirthdate: '生年月日を入力',
     labelBirthtime: '生まれた時刻(わかれば)',
@@ -1306,7 +1306,7 @@ function applyXFollow() {
     a.href = X_FOLLOW_URL;
     a.target = '_blank';
     a.rel = 'noopener';
-    a.textContent = '暦の話と開運日は黒曜先生のXで → @kokuyou_sensei';
+    a.textContent = '縁起のいい日を前の晩にお知らせ → 黒曜先生のX @kokuyou_sensei';
     el.append(id === 'x-follow-result' ? '🌙 ' : '', a);
     anchor.insertAdjacentElement('afterend', el);
   });
