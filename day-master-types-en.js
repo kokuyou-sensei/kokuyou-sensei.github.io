@@ -1,6 +1,6 @@
 // ===== 日主タイプ別コンテンツ・EN版(遅延読み込み専用ファイル) =====
 // Fable(claude-fable-5)による書き起こし。line/desc/work/love/relationships/adviceの6項目×10日主=60本。
-// title/readingは翻訳対象外(干支そのものなので不変)、luckyの商品名はLUCKY_NAME_ENで別途対応。
+// title/readingは翻訳対象外(干支そのものなので不変)、商品枠は英語表示では出さない。
 // script.js側で`let DAY_MASTER_TYPES_EN = null;`を宣言済みのため、ここでは代入のみ行う
 // (constで再宣言すると「識別子は既に定義されています」エラーになるため注意)。
 DAY_MASTER_TYPES_EN = {

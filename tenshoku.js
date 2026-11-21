@@ -2,22 +2,6 @@
 let tenshokuLastResult = null;
 const TENSHOKU_BIRTHDATE_IDS = ['birth-year', 'birth-month', 'birth-day'];
 
-// 天職診断専用の開運アイテム(2026-09-12追加、汎用SPINOFF_LUCKYとの差し替え)。
-// 各タイプの働き方アーキタイプ(先頭に立つ人/調整役/場を沸かす人…tenshoku-data.jsのtitleと対応)に沿って、
-// 仕事道具に統一。SPINOFF_STEMSと同じ甲〜癸(index0〜9)の並び。
-const TENSHOKU_LUCKY = [
-  { emoji: '🖊️', name: '高級ボールペン', keyword: 'ボールペン 高級 ビジネス ギフト', price: '¥2,000〜6,000', hitokoto: '先頭に立って道を拓くあなたには、署名にふさわしい一本を持たせなさい。' },
-  { emoji: '📅', name: 'システム手帳', keyword: 'システム手帳 スケジュール管理', price: '¥2,500〜6,000', hitokoto: '隙間を編む調整役には、全体を見渡せる手帳が要るのよ。' },
-  { emoji: '💳', name: '名刺入れ', keyword: '名刺入れ 本革 ビジネス', price: '¥2,000〜5,000', hitokoto: '光を浴びて場を沸かすあなたには、人と出会う道具を整えておきなさい。' },
-  { emoji: '💡', name: 'デスクライト', keyword: 'デスクライト LED 目に優しい', price: '¥2,000〜5,000', hitokoto: '一点を照らす専門職には、手元を照らす灯りが似合うわ。' },
-  { emoji: '💼', name: '本革ビジネスバッグ', keyword: 'ビジネスバッグ 本革 メンズ', price: '¥6,000〜15,000', hitokoto: '十年で信頼を築く山には、長く使える鞄を持たせなさい。' },
-  { emoji: '📔', name: '育成ノート・目標管理手帳', keyword: '目標管理 ノート 手帳', price: '¥1,000〜2,500', hitokoto: '育てて実らせるあなたには、育ちを記録する場所が必要なの。' },
-  { emoji: '⏱️', name: 'タイマー・時間管理ツール', keyword: 'タイマー 時間管理 デスク', price: '¥1,500〜3,500', hitokoto: '一刀で決める交渉人には、時を測る道具を持たせておきなさい。' },
-  { emoji: '🖋️', name: '万年筆', keyword: '万年筆 高級 ギフト', price: '¥3,000〜8,000', hitokoto: '細部に宿る美の職人には、書き心地にこだわる一本を。' },
-  { emoji: '💻', name: 'ノートPCバッグ', keyword: 'ノートPCバッグ ビジネス 軽量', price: '¥3,000〜7,000', hitokoto: '境界を越えて回すあなたには、どこへでも持ち出せる道具入れを。' },
-  { emoji: '📓', name: '思考整理ノート', keyword: '思考整理 ノート 方眼', price: '¥800〜2,000', hitokoto: '静かに本質を読むあなたには、考えを書き留める静かな場所を。' },
-];
-
 spinoffPopulateBirthdateSelects('birth-year', 'birth-month', 'birth-day');
 
 function tenshokuFindType(stemIdx) {
@@ -50,7 +34,7 @@ function tenshokuApplyResult(stemIdx, branchIdx) {
   $('result-flavor').textContent = flavor;
   $('result-final-line').textContent = type.finalLine;
 
-  spinoffApplyLucky(stemIdx, TENSHOKU_LUCKY);
+  spinoffApplyLucky(stemIdx);
 
   spinoffShowScreen('screen-result');
   spinoffFocusHeading('result-title');

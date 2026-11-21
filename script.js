@@ -316,7 +316,6 @@ const DAY_MASTER_TYPES = {
     love: '好きになったら脇目もふらず一直線。駆け引きなんて器用な真似はできないでしょう。その誠実さは何よりの武器だけど、押す一方では相手が息切れするわ。時には立ち止まって、相手の歩幅に合わせる優しさを覚えなさい。',
     relationships: '裏表がなく約束を違えないから、「あの人が言うなら」と信頼を集めるタイプ。ただ、自分の正しさを物差しにして人を測る癖があるわね。人にはそれぞれの事情と弱さがあるの。それを裁かずに受け止められた時、あなたの木陰はもっと多くの人の休み場所になるわ。広く浅くより、深く根を絡ませ合える少数を大事にしなさい。',
     advice: '折れない木より、しなれる木の方が長く生きるのよ。強情と芯の強さを、履き違えないことね。',
-    lucky: { emoji: '🪴', name: '観葉植物', keyword: '観葉植物 卓上 ミニ', price: '¥1,500〜3,000', reason: 'まっすぐな気を保ちたいなら、こういうものを傍に置いておきなさい。' },
   },
   1: { // 乙
     title: '草花', reading: 'きのと',
@@ -327,7 +326,6 @@ const DAY_MASTER_TYPES = {
     love: '相手の色に染まりやすく、気づけば自分を見失っているタイプ。顔色をうかがうだけの関係は、いずれあなたを枯らすわよ。素のあなたを見せても離れない相手、むしろ水をくれる相手。選ぶべきは、そういう人よ。',
     relationships: '誰とでも波風を立てずにやっていける器用さがあるタイプ。嫌われることがほとんどない代わりに、誰とも本当には深まらない。その距離の取り方に、心当たりがあるでしょう。合わせる相手と、本音を預ける相手は分けなさい。あなたの柔らかさは、安売りするものじゃないの。信じられる少数にだけ、根の深いところを見せればいいのよ。',
     advice: '譲るのと、諦めるのは別物よ。ここだけは、と思う場所では我を通しなさい。踏まれても、根っこまでは譲らないことね。',
-    lucky: { emoji: '🍵', name: 'ハーブティーセット', keyword: 'ハーブティー ギフトセット', price: '¥1,500〜3,000', reason: '踏まれた心を戻すには、まず一杯のお茶からよ。' },
   },
   2: { // 丙
     title: '太陽', reading: 'ひのえ',
@@ -338,7 +336,6 @@ const DAY_MASTER_TYPES = {
     love: '一目惚れの、真夏の太陽型。燃え上がるのは早いけれど、冷めるのも早い。相手を「本当に愛されているの?」と不安にさせた経験があるはずよ。恋の始まりの熱より、日常を照らし続ける根気。あなたに試されるのは、そこね。',
     relationships: '気づけば輪の中心にいるタイプ。初対面の壁など無いに等しく、誰とでもすぐ打ち解けられるわ。ただ、その明るさが眩しすぎて、あなたの陰の部分に気づく人は少ないの。「悩みなんて無さそう」と言われて、少し寂しかったことがあるでしょう。弱音を見せられる相手を、一人でいいから確保しておきなさい。それがあなたの命綱になるのよ。',
     advice: '沈まない太陽はないの。休むことも、輝きのうちよ。',
-    lucky: { emoji: '🕶️', name: 'サングラス', keyword: 'サングラス おしゃれ', price: '¥2,000〜5,000', reason: '眩しすぎるあなたには、少し陰を作る道具が要るわ。' },
   },
   3: { // 丁
     title: '灯火', reading: 'ひのと',
@@ -349,7 +346,6 @@ const DAY_MASTER_TYPES = {
     love: '心の扉を開くまでに時間がかかる分、一度開いた相手には深く、静かに、長く尽くすタイプ。ただ、不満や寂しさを溜め込んで、ある日ふっと火が消えるように離れたくなる癖があるでしょう。小出しに吐き出すことを覚えなさい。',
     relationships: '狭く、深く。心を許した数人との絆は、他の誰にも真似できない濃さを持つわ。一方で、大人数の集まりでは灯りが薄まるように存在感が消えるでしょう。でも、それを欠点だと思わないことね。あなたの価値は、一対一の静けさの中でこそ光るの。無理に輪の中心を目指すより、あなたの火を必要としている一人のそばにいなさい。',
     advice: 'その繊細さは弱さじゃない、感度の高さよ。鈍感なふりで自分を殺さないことね。灯は灯のまま、燃えていていいのよ。',
-    lucky: { emoji: '🕯️', name: 'アロマキャンドル', keyword: 'アロマキャンドル ギフト', price: '¥1,500〜3,000', reason: '静かな灯りを、自分のためにも一つ灯しなさい。' },
   },
   4: { // 戊
     title: '山', reading: 'つちのえ',
@@ -360,7 +356,6 @@ const DAY_MASTER_TYPES = {
     love: '時間をかけて信頼を積む堅実型。浮ついた関係には興味がなく、腰を据えた安定を求めるタイプよ。ただ、想いを言葉にするのが苦手で、「私のこと、どう思っているの?」と相手を不安にさせがち。山は黙っていても動かないけれど、人の心は言葉がないと離れていくのよ。',
     relationships: '口数は少なくとも、その動じなさで自然と頼られるタイプ。ただ、自分から歩み寄るのは苦手で、待ちの姿勢になりがちね。実はじっくり相手を観察して、信頼に足る人かを静かに見極めているのでしょう。一度懐に入れた相手への義理堅さは、山のごとし。その懐の深さをもっと知ってもらうためにも、たまには自分から声をかけなさい。それだけで関係は動き出すわ。',
     advice: '守りの固さは十分よ。あとは一歩、自分から外へ踏み出すだけね。',
-    lucky: { emoji: '☕', name: '陶器のマグカップ', keyword: '陶器 マグカップ', price: '¥1,000〜2,500', reason: '動じない器には、あなたを支える器を持たせなさい。' },
   },
   5: { // 己
     title: '田畑', reading: 'つちのと',
@@ -371,7 +366,6 @@ const DAY_MASTER_TYPES = {
     love: '尽くすことに幸せを感じるタイプ。ただ、世話を焼きすぎると、恋人ではなく保護者になってしまうわよ。「してあげる」ばかりの関係は、対等とは言えない。あなたの望みも口に出しなさい。甘える側に回れて初めて、釣り合いが取れるのよ。',
     relationships: '聞き役・支え役が板についているタイプ。頼られると断れず、気づけば皆の相談窓口になっているでしょう。でも、あなた自身が弱った時、周りは案外気づかないの。いつも元気そうに見えるからよ。「実は疲れている」「今日は無理」と言えるようになりなさい。弱さを見せるのは、相手を信頼している証。それを渡された相手は、むしろ嬉しいものよ。',
     advice: '与えるだけの畑は、いつか痩せるの。あなたも誰かに耕されなさい。',
-    lucky: { emoji: '👝', name: 'ポーチ・小物入れ', keyword: 'ポーチ おしゃれ 収納', price: '¥1,500〜3,000', reason: '与えてばかりのあなたには、自分だけの持ち場を作りなさい。' },
   },
   6: { // 庚
     title: '刃', reading: 'かのえ',
@@ -382,7 +376,6 @@ const DAY_MASTER_TYPES = {
     love: '駆け引き抜きの直球勝負。思ったことをそのまま口にするから、誠実と取られることもあれば、鋭すぎると距離を置かれることもあるでしょう。好きな相手にこそ、刃を置いて素手で触れなさい。優しい言葉は、あなたが思うより効くのよ。',
     relationships: 'はっきり物を言う分、敵と味方がくっきり分かれるタイプ。でも、それでいいの。八方美人より、よほど信頼される生き方よ。あなたに苦言を呈してほしいと願う人すらいるはず。それだけ、言葉に嘘がないということだから。ただ、味方への感謝は案外伝えていないでしょう。守りたいものの名前は、口に出して言いなさい。',
     advice: '本当に強い刃は、めったに抜かれないものよ。鞘に収めていても、その輝きは曇らないの。',
-    lucky: { emoji: '🥤', name: 'ステンレスタンブラー', keyword: 'ステンレスタンブラー おしゃれ', price: '¥1,500〜3,500', reason: '研ぎ澄ました心を、少し冷ましてやりなさい。' },
   },
   7: { // 辛
     title: '宝石', reading: 'かのと',
@@ -393,7 +386,6 @@ const DAY_MASTER_TYPES = {
     love: '理想が高く、簡単には妥協しないタイプ。素直になりたいのに、プライドが先に立って可愛げのない一言を選んでしまう夜があるでしょう。でもね、弱さを見せられる相手にだけは、飾らないあなたでいなさい。磨く前の素肌にこそ、本当の価値があるのよ。',
     relationships: '選び抜いた少数と、深く。誰にでも心を開かないから「近寄りがたい」と言われがちだけど、恥じることはないわ。宝石は、路傍に転がっていないものよ。実際に打ち解けた相手は、あなたが誰より情に厚く、義理堅いことを知っているはず。心を開くのに時間がかかるのは欠点ではなく、それだけ本気で人と向き合う証。焦らず、あなたの速度で磨き合える相手を選びなさい。',
     advice: '傷を恥じないことね。その傷が、あなたの輝きの角度を作ったのよ。',
-    lucky: { emoji: '💍', name: 'アクセサリー', keyword: 'アクセサリー シンプル', price: '¥1,500〜4,000', reason: '磨いてきた自分に、ふさわしい飾りを一つ。' },
   },
   8: { // 壬
     title: '大海', reading: 'みずのえ',
@@ -404,7 +396,6 @@ const DAY_MASTER_TYPES = {
     love: '束縛が何より苦手な自由人。追われると引き、離れられると追いたくなる困った性分でしょう。相手は「本気なの?」と不安なはずよ。自由でいたいなら、その分、言葉の錨を打ちなさい。「大丈夫、離れない」の一言が、あなたの自由を守るのよ。',
     relationships: '誰とでも気さくにやれる社交性の持ち主。人脈は海のように広がるけれど、深入りは巧みに避けているでしょう。特定の誰かに寄りかかることを、無意識に恐れているのよ。でもね、どんな大海にも深いところがあるように、あなたの深部を知る人が一人もいないのは寂しすぎるわ。信頼できる相手には、浅瀬より奥へ招き入れなさい。',
     advice: '広さは十分。次は深さよ。一つの港に、錨を下ろしてごらんなさい。',
-    lucky: { emoji: '🧳', name: '旅行用ポーチ', keyword: 'トラベルポーチ 旅行 収納', price: '¥1,500〜3,000', reason: '自由に漂うあなたには、身軽な旅の道具を。' },
   },
   9: { // 癸
     title: '雨露', reading: 'みずのと',
@@ -415,7 +406,6 @@ const DAY_MASTER_TYPES = {
     love: '本音を見せず、察してもらうのを待ちがちなタイプ。でもね、言わない想いは、無い想いと同じに扱われるのが恋というものよ。百の察しを期待するより、一つの言葉を渡しなさい。あなたの静かな一言は、思うよりずっと深く相手に染みるわ。',
     relationships: '聞き上手で、相手の本音を自然と引き出してしまうタイプ。皆あなたに話を聞いてほしがるのに、あなたの話を聞いてくれる人には出会えていないでしょう。それはあなたが、自分の話をする隙を与えていないからよ。謎めいた人のままでは、誰もあなたを支えられないの。信頼できる相手には、あなたの雨を降らせてみなさい。',
     advice: '黙っていても伝わる、は幻想よ。大事な一滴ほど、声にして落としなさい。',
-    lucky: { emoji: '💧', name: '加湿器・アロマディフューザー', keyword: 'アロマディフューザー 卓上', price: '¥2,000〜4,000', reason: '静かな気配には、静かに満ちる香りを添えなさい。' },
   },
 };
 
@@ -458,6 +448,13 @@ function affiliateUrl(keyword, price) {
   return AFFILIATE_TAG ? `${base}&tag=${encodeURIComponent(AFFILIATE_TAG)}` : base;
 }
 const AFFILIATE_TAG = 'tinywonders-22';
+// 結果画面の商品枠(2026-11-22〜): 日主ごとの開運アイテムをやめ、全員に同じ1枠を出す。
+// 買う理由は「運が上がる」ではなく「わかったことを予定に書き込む道具」(企画/サイトの芯_誰に何を_2026-11-22.md)。
+// 効果を約束しない・価格を書かない。「2027」はspinoff-common.jsのSPINOFF_TECHOとHTMLのラベルにもある。2027年9月ごろに翌年へ直す。
+const TECHO_ITEM = {
+  emoji: '📔', name: '2027年の手帳・暦', keyword: '2027 手帳 一粒万倍日',
+  reason: '2027年の縁起のいい日、書いておく場所はあるかしら。一粒万倍日(始めたことが大きく育つとされる日)のような日が載っている手帳を選べば、予定を立てる時に自然と目に入るわ。',
+};
 
 // ===== JA/EN切替(2026-08-30着手、2026-08-30完了。10日主全てFable翻訳済み。
 // isPendingTranslationの仕組み自体は将来の追加日主/フィールドのために維持) =====
@@ -485,25 +482,6 @@ function ensureEnDataLoaded() {
   });
   return enDataLoadPromise;
 }
-
-const LUCKY_NAME_EN = [
-  'Potted Plant', 'Herbal Tea Set', 'Sunglasses', 'Aroma Candle', 'Ceramic Mug',
-  'Pouch / Accessory Case', 'Stainless Tumbler', 'Accessory', 'Travel Pouch', 'Humidifier / Aroma Diffuser',
-];
-
-// lucky.reasonのEN版(日主インデックス0-9、JAのreasonと対応する黒曜先生の一言)
-const LUCKY_REASON_EN = [
-  "If you want to keep that straight-growing spirit of yours, keep one of these close.",
-  "To bring a trampled heart back, start with a single cup of tea.",
-  "Someone as dazzling as you needs a little shade of your own making.",
-  "Light one of these quietly, for yourself, for once.",
-  "An unshakable vessel deserves a vessel that holds it up in turn.",
-  "You who only ever give — carve out one corner that's yours alone.",
-  "Let that honed-sharp mind of yours cool down a little.",
-  "You've polished yourself this far — give yourself an ornament worthy of it.",
-  "A spirit as free as yours needs travel gear light enough to match.",
-  "A quiet presence deserves a scent that fills the room just as quietly.",
-];
 
 function getDayMasterType(stemIdx) {
   const ja = DAY_MASTER_TYPES[stemIdx];
@@ -559,9 +537,8 @@ const UI_TEXT = {
     setsuNames: ['小寒', '立春', '啓蟄', '清明', '立夏', '芒種', '小暑', '立秋', '白露', '寒露', '立冬', '大雪'],
     setsuNote: (name, isRisshun, timeUnknown) => `メインのタイプ(日主)は変わらないわ。「生まれ持った背景」の一部と大運は、${name}の境目にあたるため、前後どちらの月にもなりうるの。${isRisshun ? '立春なので、生まれ年(と大運の順行・逆行)も同じよ。' : ''}${timeUnknown ? '生まれた時刻を入れるとはっきりするわ。' : ''}`,
     adviceLabel: '【黒曜先生からひとこと】',
-    luckyLabel: '🔮 黒曜先生おすすめの開運アイテム',
+    luckyLabel: '📔 縁起のいい日が載った2027年の手帳',
     luckySeeMore: (name) => `${name}を見てみる`,
-    luckyPriceLabel: (price) => `${price}の価格帯で検索`,
     shareBtn: 'Xでシェア ✦',
     lineBtn: 'LINEでシェア',
     shareNativeBtn: '共有する 📤',
@@ -570,7 +547,7 @@ const UI_TEXT = {
     copyFailedLabel: 'コピーできませんでした',
     restartBtn: 'もう一度占う',
     restartBtnFirstVisit: '自分も占ってもらう ✦',
-    luckyRemindText: '🎁 開運アイテムをもう一度見る ↑',
+    luckyRemindText: '📔 2027年の手帳をもう一度見る ↑',
     resultExpandText: '続きを見る(仕事・恋愛・人間関係など) ▼',
     interestLinkText: '🔔 もっと詳しく知りたい方へ(準備中・タップで「興味あり」を伝える/お知らせはXで)',
     interestThanksText: '「興味あり」を受け取りました。ありがとうございます。準備ができたらX(@deskanimalslab)でお知らせします🔔',
@@ -582,7 +559,7 @@ const UI_TEXT = {
     followLinkNenun: '2027年の運勢',
     followLinkZensei: '前世診断',
     followLinkShugorei: '守護霊診断',
-    footerPr: '🔖 本ページの「開運アイテム」リンクにはアフィリエイト(広告)リンクを含みます。リンク経由の購入により、当サイトが紹介料を得る場合があります。Amazonのアソシエイトとして、Desk Animals Labは適格販売により収入を得ています。掲載アイテムの効果・開運を保証するものではありません。',
+    footerPr: '🔖 本ページの「手帳」のリンクにはアフィリエイト(広告)リンクを含みます。リンク経由の購入により、当サイトが紹介料を得る場合があります。Amazonのアソシエイトとして、Desk Animals Labは適格販売により収入を得ています。掲載商品の内容・効果を保証するものではありません。',
     footerDisclaimer: '本診断はエンタメ目的のコンテンツです。占い師「黒曜先生」は架空のキャラクターであり、実在の人物とは関係ありません。四柱推命の考え方をベースにしていますが、生まれ年・生まれ月の区切り(立春などの節入り)は、2004〜2027年は国立天文台が公開している暦要項の時刻、それ以外の年は太陽の位置の天文計算(誤差は十数分程度)で判定しています。夜23時以降に生まれた方は、生まれた日の干支を翌日のものとして扱う昔ながらの考え方を採用していますが、これは流派によって扱いが異なる点にご留意ください。出生地(都道府県)を選ぶと、県庁所在地の経度から時刻を補正しますが、季節による誤差(均時差、最大±16分程度)は計算に含めていない簡易補正です。鑑定の文章はAIを使って作成し、運営者が確認しています。挿絵はAI画像生成、英語版はAIによる翻訳です。科学的な診断や実際の鑑定に代わるものではありません。',
     transparencyTitle: '🔮 この鑑定が、他の占いと違うところ',
     transparencyBody: '多くの占いは、生年月日から一つの運勢だけを告げるものよ。でも私は、あなたの本質・仕事・恋愛・人間関係・アドバイスの5つを、それぞれ別々に見立てているの。四柱推命でいう「日主(にっしゅ)」——生まれた日の十干を軸にして、あなたという木がどんな形をしているかを読み解いているのよ。',
@@ -1132,16 +1109,14 @@ function applyResult(pillars, dayYun) {
   }
 
   const luckyLink = $('lucky-link');
-  luckyLink.href = affiliateUrl(type.lucky.keyword, type.lucky.price);
+  luckyLink.href = affiliateUrl(TECHO_ITEM.keyword, '');
   luckyLink.removeAttribute('tabindex');
-  $('lucky-emoji').textContent = type.lucky.emoji;
-  const luckyName = LANG === 'en' ? LUCKY_NAME_EN[pillars.day.stemIdx] : type.lucky.name;
-  $('lucky-name').textContent = t.luckySeeMore(luckyName);
-  const luckyReason = LANG === 'en' ? LUCKY_REASON_EN[pillars.day.stemIdx] : type.lucky.reason;
-  $('lucky-reason').textContent = luckyReason || '';
+  $('lucky-emoji').textContent = TECHO_ITEM.emoji;
+  // 英語表示ではlucky-link自体を非表示にする(applyLangUI)ので、文言は日本語だけ
+  $('lucky-name').textContent = t.luckySeeMore(TECHO_ITEM.name);
+  $('lucky-reason').textContent = TECHO_ITEM.reason;
   const luckyPriceEl = $('lucky-price');
-  // 英語表示ではlucky-link自体を非表示にするため、価格帯の文言は日本語のみ
-  if (luckyPriceEl) luckyPriceEl.textContent = LANG === 'en' || !type.lucky.price ? '' : UI_TEXT.ja.luckyPriceLabel(type.lucky.price);
+  if (luckyPriceEl) luckyPriceEl.textContent = '';
   $('btn-restart').textContent = isSharedView ? t.restartBtnFirstVisit : t.restartBtn;
 
   renderDaYunSection(lastResult.dayYun);
@@ -1164,7 +1139,7 @@ function applyResult(pillars, dayYun) {
   observeLuckyView();
 }
 
-// 開運アイテム枠の表示計測(affiliate_clickと同じresult_type形式)。結果を描画するたびに
+// 商品枠(手帳)の表示計測(affiliate_clickと同じresult_type形式)。結果を描画するたびに
 // 付け直し、#lucky-linkが画面に半分以上入った時点で1回だけsection_viewを送る。
 let luckyViewObserver = null;
 function observeLuckyView() {
@@ -1172,7 +1147,7 @@ function observeLuckyView() {
   const link = $('lucky-link');
   if (!link || !lastResult || typeof IntersectionObserver === 'undefined') return;
   const params = {
-    quiz_name: 'kokuyo', placement: 'result_card', mode: isSharedView ? 'gift' : 'self',
+    quiz_name: 'kokuyo', placement: 'result_card', item_name: TECHO_ITEM.name, mode: isSharedView ? 'gift' : 'self',
     result_type: `stem_${lastResult.pillars.day.stemIdx}`,
   };
   luckyViewObserver = new IntersectionObserver((entries, obs) => {
@@ -1414,7 +1389,7 @@ function applyLangUI() {
   // 日主当てクイズ(友達版)は日本語専用のため、英語表示では招待ボタンを出さない
   // 日主当てクイズは日本語のみ。英語表示では日本語ラベルの招待グループごと隠す
   $('btn-invite-guess').parentElement.hidden = LANG === 'en';
-  // 英語表示では開運アイテム(amazon.co.jp・日本のタグ)とアフィリエイト表記を出さない
+  // 英語表示では手帳の枠(amazon.co.jp・日本のタグ)とアフィリエイト表記を出さない
   // (MBTI診断と同じ方針。米国タグ未取得のまま英語でAmazon Associateを名乗らないため、2026-10-13)
   $('lucky-link').hidden = LANG === 'en';
   $('lucky-remind-link').parentNode.hidden = LANG === 'en';
@@ -1602,7 +1577,7 @@ goToBangaihen();
 // ===== アクセス解析 =====
 // GA4読み込みは analytics.js に一本化(index.htmlでscript.jsより先に読み込む)。
 
-// 開運アイテム(アフィリエイト)リンクのクリックはこれまで明示計測がなく、GA4拡張計測の
+// 商品枠(アフィリエイト)リンクのクリックはこれまで明示計測がなく、GA4拡張計測の
 // 自動outboundクリック検知任せだった(MBTI診断は.lucky-itemに明示trackEvent('affiliate_click')
 // 済みだが黒曜診断は未実装だったため揃える、2026-09-26追加)。
 document.addEventListener('click', (e) => {
@@ -1611,7 +1586,7 @@ document.addEventListener('click', (e) => {
       gtag('event', 'affiliate_click', {
         quiz_name: 'kokuyo', placement: 'result_card', mode: isSharedView ? 'gift' : 'self',
         result_type: lastResult ? `stem_${lastResult.pillars.day.stemIdx}` : '',
-        item_name: lastResult ? lastResult.type.lucky.name : '',
+        item_name: TECHO_ITEM.name,
       });
     }
     return;
@@ -1620,7 +1595,7 @@ document.addEventListener('click', (e) => {
 
 // ===== 結果画面のプログレッシブディスクロージャー(「ちょい見せ」設計、2026-09-26追加) =====
 // 結果画面は最初はタイプ名+短い説明+シェアボタンのみを見せ、仕事/恋愛/人間関係/背景・
-// 開運アイテムは「続きを見る」クリックで初めて開示する(診断コンテンツのUXベストプラクティス、
+// 商品枠は「続きを見る」クリックで初めて開示する(診断コンテンツのUXベストプラクティス、
 // reference_diagnostic_ux_design_patterns_2026参照)。早い段階でシェアの動機を作りつつ、
 // 「続きが気になる」状態を維持する狙い。
 $('result-expand-btn').addEventListener('click', () => {

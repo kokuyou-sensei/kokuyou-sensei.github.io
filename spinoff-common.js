@@ -509,12 +509,9 @@ async function spinoffDownloadCard(btnId, filename, opts) {
   }
 }
 
-// ===== ラッキーアイテム(Amazonアフィリエイト) =====
-// 黒曜診断本体(script.js)のDAY_MASTER_TYPES[n].luckyと同一のemoji/name/keywordを、
-// 年干インデックス(0=甲…9=癸)をキーに値だけ独立して転記したもの(本体は一切改変しない・importもしない)。
-// キーワードは本体側で既に目視検証済みのため、ここでの追加調査は不要。
-// price: Amazon実勢の目安価格帯(新規追加)。hitokoto: 黒曜先生トーンの一言コピー、
-// 年干が持つ気質アーキタイプ(大樹/草花/太陽…)に紐づけているので、前世診断・守護霊診断どちらの結果にも使い回せる。
+// ===== 結果画面の商品枠(Amazonアフィリエイト) =====
+// 2026-11-22〜、年干ごとの開運アイテムをやめ、本体(script.jsのTECHO_ITEM)と同じ手帳の1枠を全員に出す。
+// 買う理由は「わかったことを予定に書き込む道具」(企画/サイトの芯_誰に何を_2026-11-22.md)。効果を約束しない・価格を書かない。
 const SPINOFF_AFFILIATE_TAG = 'tinywonders-22';
 
 // 価格帯は「目安」の断定ではなく、品目ごとの価格帯(price)をAmazon検索の価格フィルタ(p_36は円×100)にして表示と一致させる
@@ -528,28 +525,18 @@ function spinoffAffiliateUrl(keyword, price) {
   return SPINOFF_AFFILIATE_TAG ? `${base}&tag=${encodeURIComponent(SPINOFF_AFFILIATE_TAG)}` : base;
 }
 
-const SPINOFF_LUCKY = [
-  { emoji: '🪴', name: '観葉植物', keyword: '観葉植物 卓上 ミニ', price: '¥1,500〜3,000', hitokoto: 'まっすぐな気を保ちたいなら、こういうものを傍に置いておきなさい。' },
-  { emoji: '🍵', name: 'ハーブティーセット', keyword: 'ハーブティー ギフトセット', price: '¥1,500〜3,000', hitokoto: '踏まれた心を戻すには、まず一杯のお茶からよ。' },
-  { emoji: '🕶️', name: 'サングラス', keyword: 'サングラス おしゃれ', price: '¥2,000〜5,000', hitokoto: '眩しすぎるあなたには、少し陰を作る道具が要るわ。' },
-  { emoji: '🕯️', name: 'アロマキャンドル', keyword: 'アロマキャンドル ギフト', price: '¥1,500〜3,000', hitokoto: '静かな灯りを、自分のためにも一つ灯しなさい。' },
-  { emoji: '☕', name: '陶器のマグカップ', keyword: '陶器 マグカップ', price: '¥1,000〜2,500', hitokoto: '動じない器には、あなたを支える器を持たせなさい。' },
-  { emoji: '👝', name: 'ポーチ・小物入れ', keyword: 'ポーチ おしゃれ 収納', price: '¥1,500〜3,000', hitokoto: '与えてばかりのあなたには、自分だけの持ち場を作りなさい。' },
-  { emoji: '🥤', name: 'ステンレスタンブラー', keyword: 'ステンレスタンブラー おしゃれ', price: '¥1,500〜3,500', hitokoto: '研ぎ澄ました心を、少し冷ましてやりなさい。' },
-  { emoji: '💍', name: 'アクセサリー', keyword: 'アクセサリー シンプル', price: '¥1,500〜4,000', hitokoto: '磨いてきた自分に、ふさわしい飾りを一つ。' },
-  { emoji: '🧳', name: '旅行用ポーチ', keyword: 'トラベルポーチ 旅行 収納', price: '¥1,500〜3,000', hitokoto: '自由に漂うあなたには、身軽な旅の道具を。' },
-  { emoji: '💧', name: '加湿器・アロマディフューザー', keyword: 'アロマディフューザー 卓上', price: '¥2,000〜4,000', hitokoto: '静かな気配には、静かに満ちる香りを添えなさい。' },
-];
+const SPINOFF_TECHO = {
+  emoji: '📔', name: '2027年の手帳・暦', keyword: '2027 手帳 一粒万倍日',
+  hitokoto: '2027年の縁起のいい日、書いておく場所はあるかしら。一粒万倍日(始めたことが大きく育つとされる日)のような日が載っている手帳を選べば、予定を立てる時に自然と目に入るわ。',
+};
 
-// 各スピンオフの結果画面に、年干インデックスからラッキーアイテムカードを差し込む共通処理
+// 各スピンオフの結果画面に商品枠を差し込む共通処理(stemIdxは計測のresult_typeにだけ使う)
 // (各ページのHTMLはid="lucky-link"/"lucky-emoji"/"lucky-name"/"lucky-price"/"lucky-hitokoto"を持つ前提)
-// 第2引数luckyArrayを省略すると汎用のSPINOFF_LUCKYを使う。金運診断・天職診断のようにテーマに直結する
-// スピンオフは、呼び出し側でテーマ別配列(KINUN_LUCKY/TENSHOKU_LUCKY等)を渡して差し替える(2026-09-12追加)。
-function spinoffApplyLucky(stemIdx, luckyArray) {
-  const item = (luckyArray || SPINOFF_LUCKY)[stemIdx];
+function spinoffApplyLucky(stemIdx) {
+  const item = SPINOFF_TECHO;
   const link = $('lucky-link');
   if (!link || !item) return;
-  link.href = spinoffAffiliateUrl(item.keyword, item.price);
+  link.href = spinoffAffiliateUrl(item.keyword, '');
   link.dataset.affResult = `stem_${stemIdx}`;
   link.removeAttribute('tabindex');
   const emojiEl = $('lucky-emoji');
@@ -557,7 +544,7 @@ function spinoffApplyLucky(stemIdx, luckyArray) {
   const nameEl = $('lucky-name');
   if (nameEl) nameEl.textContent = item.name + 'を見てみる';
   const priceEl = $('lucky-price');
-  if (priceEl) priceEl.textContent = item.price ? `${item.price}の価格帯で検索` : '';
+  if (priceEl) priceEl.textContent = '';
   const hitokotoEl = $('lucky-hitokoto');
   if (hitokotoEl) hitokotoEl.textContent = item.hitokoto;
   spinoffObserveLuckyView(link, stemIdx);
@@ -567,7 +554,7 @@ function spinoffQuizName() {
   return 'kokuyo_' + (location.pathname.split('/').pop().replace('.html', '') || 'spinoff');
 }
 
-// 開運アイテム枠の表示計測(affiliate_clickと同じresult_type形式)。結果を描画するたびに
+// 商品枠の表示計測(affiliate_clickと同じresult_type形式)。結果を描画するたびに
 // 付け直し、#lucky-linkが画面に半分以上入った時点で1回だけsection_viewを送る。
 let spinoffLuckyViewObserver = null;
 function spinoffObserveLuckyView(link, stemIdx) {
@@ -581,7 +568,7 @@ function spinoffObserveLuckyView(link, stemIdx) {
     if (spinoffLuckyViewObserver === obs) spinoffLuckyViewObserver = null;
     if (typeof gtag === 'function') {
       gtag('event', 'section_view', {
-        quiz_name: spinoffQuizName(), placement: 'result_card',
+        quiz_name: spinoffQuizName(), placement: 'result_card', item_name: SPINOFF_TECHO.name,
         mode: spinoffIsSharedView ? 'gift' : 'self', result_type: resultType,
       });
     }
@@ -592,7 +579,7 @@ function spinoffObserveLuckyView(link, stemIdx) {
 // ===== アクセス解析 =====
 // GA4読み込みは analytics.js に一本化(shugorei.html/zensei.htmlでspinoff-common.jsより先に読み込む)。
 
-// 開運アイテム(アフィリエイト)リンクのクリックを明示計測(本体script.js側と揃える、2026-09-26追加)。
+// 商品枠(アフィリエイト)リンクのクリックを明示計測(本体script.js側と揃える、2026-09-26追加)。
 document.addEventListener('click', (e) => {
   const link = e.target.closest('.lucky-item');
   if (link && typeof gtag === 'function') {
