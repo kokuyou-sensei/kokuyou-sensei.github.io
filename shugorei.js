@@ -16,7 +16,7 @@ function shugoreiApplyResult(stemIdx, branchIdx) {
 
   const stemChar = SPINOFF_STEMS[stemIdx];
   const stemReading = SPINOFF_STEM_READING[stemIdx];
-  $('result-type-label').textContent = `年干:${stemChar}(${stemReading})`;
+  $('result-type-label').textContent = `生まれた日の干(日主):${stemChar}(${stemReading})`;
   $('result-name').textContent = type.name;
   const guardianImg = $('result-guardian-img');
   guardianImg.src = `img/shugorei/${type.slug}.jpg`;
@@ -35,7 +35,7 @@ function shugoreiApplyResult(stemIdx, branchIdx) {
 
   const cardOpts = {
     eyebrow: '守護霊診断',
-    typeLabel: `年干 ${stemChar}(${stemReading})`,
+    typeLabel: `日主 ${stemChar}(${stemReading})`,
     mainTitle: type.name,
     quote: type.quoteLine,
   };
@@ -59,7 +59,7 @@ function shugoreiStart() {
   spinoffShowScreen('screen-loading');
   setTimeout(() => {
     try {
-      const pillar = spinoffComputeYearPillar(y, m, d);
+      const pillar = spinoffComputeDayPillar(y, m, d);
       shugoreiApplyResult(pillar.stemIdx, pillar.branchIdx);
       spinoffTrack('quiz_complete');
     } catch (e) {
@@ -111,6 +111,11 @@ spinoffSetupNativeShare('btn-share-native', () => {
 
 // 結果URL(?r=符号)で直接開かれた場合は、その場で同じ結果を再現して表示する
 (function loadFromResultCode() {
+  const own = spinoffOwnCodeFromUrl();
+  if (own) {
+    shugoreiApplyResult(own.stemIdx, own.branchIdx);
+    return;
+  }
   const code = new URLSearchParams(location.search).get('r');
   if (!code) return;
   const decoded = spinoffDecodeResultCode(code);

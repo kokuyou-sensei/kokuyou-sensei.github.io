@@ -1,4 +1,4 @@
-// ===== 金運診断 画面制御(zensei.jsと同じ年干ベースの共通エンジンを使用) =====
+// ===== 金運診断 画面制御(zensei.jsと同じ日主ベースの共通エンジンを使用) =====
 let kinunLastResult = null;
 const KINUN_BIRTHDATE_IDS = ['birth-year', 'birth-month', 'birth-day'];
 
@@ -16,11 +16,11 @@ function kinunApplyResult(stemIdx, branchIdx) {
 
   const stemChar = SPINOFF_STEMS[stemIdx];
   const stemReading = SPINOFF_STEM_READING[stemIdx];
-  $('result-type-label').textContent = `生まれ年の干(年干):${stemChar}(${stemReading})`;
+  $('result-type-label').textContent = `生まれた日の干(日主):${stemChar}(${stemReading})`;
   $('result-title').textContent = `あなたの金運は、${type.title}。`;
   const heroImg = $('result-hero-img');
   heroImg.src = `img/nichishu/${type.slug}.jpg`;
-  heroImg.alt = `年干「${stemChar}(${stemReading})」のイメージイラスト`;
+  heroImg.alt = `日主「${stemChar}(${stemReading})」のイメージイラスト`;
 
   const episodesEl = $('result-episodes');
   episodesEl.innerHTML = '';
@@ -41,7 +41,7 @@ function kinunApplyResult(stemIdx, branchIdx) {
 
   const cardOpts = {
     eyebrow: '金運診断',
-    typeLabel: `生まれ年の干 ${stemChar}(${stemReading})`,
+    typeLabel: `日主 ${stemChar}(${stemReading})`,
     mainTitle: type.title,
     quote: type.finalLine,
   };
@@ -65,7 +65,7 @@ function kinunStart() {
   spinoffShowScreen('screen-loading');
   setTimeout(() => {
     try {
-      const pillar = spinoffComputeYearPillar(y, m, d);
+      const pillar = spinoffComputeDayPillar(y, m, d);
       kinunApplyResult(pillar.stemIdx, pillar.branchIdx);
       spinoffTrack('quiz_complete');
     } catch (e) {
@@ -117,6 +117,11 @@ spinoffSetupNativeShare('btn-share-native', () => {
 
 // 結果URL(?r=符号)で直接開かれた場合は、その場で同じ結果を再現して表示する
 (function loadFromResultCode() {
+  const own = spinoffOwnCodeFromUrl();
+  if (own) {
+    kinunApplyResult(own.stemIdx, own.branchIdx);
+    return;
+  }
   const code = new URLSearchParams(location.search).get('r');
   if (!code) return;
   const decoded = spinoffDecodeResultCode(code);

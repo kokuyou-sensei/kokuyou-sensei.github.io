@@ -1,4 +1,4 @@
-// ===== 2027年の運勢 画面制御(zensei.jsと同じ年干ベースの共通エンジンを使用) =====
+// ===== 2027年の運勢 画面制御(zensei.jsと同じ日主ベースの共通エンジンを使用) =====
 let nenunLastResult = null;
 const NENUN_BIRTHDATE_IDS = ['birth-year', 'birth-month', 'birth-day'];
 
@@ -16,11 +16,11 @@ function nenunApplyResult(stemIdx, branchIdx) {
 
   const stemChar = SPINOFF_STEMS[stemIdx];
   const stemReading = SPINOFF_STEM_READING[stemIdx];
-  $('result-type-label').textContent = `生まれ年の干(年干):${stemChar}(${stemReading})`;
+  $('result-type-label').textContent = `生まれた日の干(日主):${stemChar}(${stemReading})`;
   $('result-title').textContent = `2027年のあなたは、${type.title}。`;
   const heroImg = $('result-hero-img');
   heroImg.src = `img/nichishu/${type.slug}.jpg`;
-  heroImg.alt = `年干「${stemChar}(${stemReading})」のイメージイラスト`;
+  heroImg.alt = `日主「${stemChar}(${stemReading})」のイメージイラスト`;
 
   const episodesEl = $('result-episodes');
   episodesEl.innerHTML = '';
@@ -32,6 +32,10 @@ function nenunApplyResult(stemIdx, branchIdx) {
   });
 
   $('result-flavor').textContent = flavor;
+  $('result-months').textContent = type.months;
+  const rel = NENUN_BRANCH_2027[SPINOFF_BRANCHES[branchIdx]];
+  $('result-branch-2027').textContent = rel || '';
+  $('result-branch-2027').hidden = !rel;
   $('result-final-line').textContent = type.finalLine;
 
   spinoffApplyLucky(stemIdx);
@@ -41,7 +45,7 @@ function nenunApplyResult(stemIdx, branchIdx) {
 
   const cardOpts = {
     eyebrow: '2027年の運勢',
-    typeLabel: `生まれ年の干 ${stemChar}(${stemReading})`,
+    typeLabel: `日主 ${stemChar}(${stemReading})`,
     mainTitle: type.title,
     quote: type.finalLine,
   };
@@ -65,7 +69,7 @@ function nenunStart() {
   spinoffShowScreen('screen-loading');
   setTimeout(() => {
     try {
-      const pillar = spinoffComputeYearPillar(y, m, d);
+      const pillar = spinoffComputeDayPillar(y, m, d);
       nenunApplyResult(pillar.stemIdx, pillar.branchIdx);
       spinoffTrack('quiz_complete');
     } catch (e) {
@@ -117,6 +121,11 @@ spinoffSetupNativeShare('btn-share-native', () => {
 
 // 結果URL(?r=符号)で直接開かれた場合は、その場で同じ結果を再現して表示する
 (function loadFromResultCode() {
+  const own = spinoffOwnCodeFromUrl();
+  if (own) {
+    nenunApplyResult(own.stemIdx, own.branchIdx);
+    return;
+  }
   const code = new URLSearchParams(location.search).get('r');
   if (!code) return;
   const decoded = spinoffDecodeResultCode(code);
