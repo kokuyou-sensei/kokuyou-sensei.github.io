@@ -1,0 +1,13 @@
+/* 2027年の運勢タイプ別ページ(_tools/gen_nenun_types.py が入れる節)の見た目。変えたらスクリプトの CSSV も上げる */
+.nenun-type-h1 { font-size: 1.35rem; font-weight: 700; color: var(--gold-bright); text-align: center; margin: 12px 0 10px; line-height: 1.5; }
+.nenun-type-h1 ~ .result-line { font-size: 1.1rem; margin-top: 26px; }
+.nenun-lead { font-size: 0.95rem; line-height: 1.85; color: var(--text); text-align: left; margin: 0 0 16px; padding: 12px 14px; border: 1px solid var(--border); border-radius: 12px; }
+.nenun-section { font-size: 1.1rem; font-weight: 700; color: var(--gold); text-align: left; line-height: 1.6; margin: 32px 0 10px; }
+.nichu-head { font-size: 0.98rem; color: var(--gold-bright); text-align: left; margin: 20px 0 4px; scroll-margin-top: 80px; }
+.nichu-jump-label { font-size: 0.82rem; color: var(--text-sub); text-align: left; margin: 0 0 8px; }
+.nichu-jump { display: flex; flex-wrap: wrap; gap: 8px; list-style: none; margin: 0 0 4px; padding: 0; }
+.nichu-jump a { display: inline-flex; align-items: center; min-height: 44px; padding: 0 16px; border: 1px solid var(--border); border-radius: 999px; color: var(--gold-bright); font-size: 0.9rem; text-decoration: none; }
+.nichu-unknown { text-align: left; margin: 0; }
+.nichu-unknown a { display: inline-flex; align-items: center; min-height: 44px; color: var(--gold-bright); font-size: 0.85rem; }
+.nichu-jump a:focus-visible, .nichu-unknown a:focus-visible { outline: 2px solid var(--gold-bright); outline-offset: 2px; }
+.nichu-star { font-size: 0.8rem; line-height: 1.7; color: var(--text-sub); text-align: left; margin: 0 0 6px; }

@@ -1,5 +1,7 @@
 // ===== 2027年の運勢 画面制御(zensei.jsと同じ日主ベースの共通エンジンを使用) =====
 let nenunLastResult = null;
+// タイプ別ページ(nenun/*.html)の日柱の節のid。_tools/gen_nenun_types.py の BID と同じ並び
+const NENUN_NICHU_IDS = ['ne', 'ushi', 'tora', 'u', 'tatsu', 'mi', 'uma', 'hitsuji', 'saru', 'tori', 'inu', 'i'];
 const NENUN_BIRTHDATE_IDS = ['birth-year', 'birth-month', 'birth-day'];
 
 spinoffPopulateBirthdateSelects('birth-year', 'birth-month', 'birth-day');
@@ -36,6 +38,11 @@ function nenunApplyResult(stemIdx, branchIdx) {
   const rel = NENUN_BRANCH_2027[SPINOFF_BRANCHES[branchIdx]];
   $('result-branch-2027').textContent = rel || '';
   $('result-branch-2027').hidden = !rel;
+  const nichuEl = $('result-nichu');
+  if (nichuEl) {
+    nichuEl.textContent = `${stemChar}${SPINOFF_BRANCHES[branchIdx]}(${stemReading}${SPINOFF_BRANCH_READING[branchIdx]})`;
+    $('result-nichu-link').href = `nenun/${type.slug}.html#${NENUN_NICHU_IDS[branchIdx]}`;
+  }
   $('result-final-line').textContent = type.finalLine;
 
   spinoffApplyLucky(stemIdx);
