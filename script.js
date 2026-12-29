@@ -182,7 +182,35 @@ const STEM_FLAVOR = [
   '直感力に優れた物静かな',       // 癸
 ];
 
+// 英語表示用(STEM_FLAVORと同じ並び)。"a/an" を含めて持つ
+const STEM_FLAVOR_EN = [
+  'an upright, fiercely independent',
+  'a flexible, supple',
+  'a vivid, passionate',
+  'a quiet but inwardly burning',
+  'a solid, steady',
+  'a caring, attentive',
+  'a strong-willed, clear-cut',
+  'a refined, sensitive',
+  'a free, expansive',
+  'an intuitive, quiet',
+];
+// 十二支の英語名(BRANCHESと同じ並び)。大運の読みを英語表示にする時に使う
+const BRANCH_EN = ['Rat', 'Ox', 'Tiger', 'Rabbit', 'Dragon', 'Snake', 'Horse', 'Goat', 'Monkey', 'Rooster', 'Dog', 'Pig'];
+
+function buildBackgroundTextEn(pillars) {
+  const flavor = (p) => STEM_FLAVOR_EN[STEMS.indexOf(p.stem)];
+  return [
+    `The year you were born carries ${flavor(pillars.year)} energy, so that color has likely become part of you through your upbringing and your family.`,
+    `Once you're out in the working world, ${flavor(pillars.month)} side of you comes through strongly.`,
+    pillars.hour
+      ? `And in the inner self you rarely show, the part that deepens with age, ${flavor(pillars.hour)} energy emerges.`
+      : 'With your birth time, I can also read your inner self and your later years (add it under the optional fields).',
+  ].join(' ');
+}
+
 function buildBackgroundText(pillars) {
+  if (LANG === 'en') return buildBackgroundTextEn(pillars);
   const yStemIdx = STEMS.indexOf(pillars.year.stem);
   const mStemIdx = STEMS.indexOf(pillars.month.stem);
   const parts = [];
@@ -1001,7 +1029,7 @@ function renderDaYunSection(dayYun) {
     ganzhiEl.textContent = (LANG === 'en') ? `${p.stem}${p.branch}` : `${p.stem}${p.branch}`;
     const readingEl = document.createElement('span');
     readingEl.className = 'dayun-reading';
-    readingEl.textContent = `${STEM_READING[stemIdx]}・${BRANCH_READING[branchIdx]}`;
+    readingEl.textContent = LANG === 'en' ? `${STEM_EN[stemIdx]} · ${BRANCH_EN[branchIdx]}` : `${STEM_READING[stemIdx]}・${BRANCH_READING[branchIdx]}`;
     card.appendChild(ageEl);
     card.appendChild(ganzhiEl);
     card.appendChild(readingEl);
