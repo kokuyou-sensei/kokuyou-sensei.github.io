@@ -948,3 +948,38 @@ html.deep-link-result #screen-result { display: flex; }
 .doc-table { width: 100%; min-width: 560px; border-collapse: collapse; font-size: 0.8rem; line-height: 1.6; }
 .doc-table th, .doc-table td { border: 1px solid var(--border); padding: 8px; vertical-align: top; text-align: left; color: var(--text); }
 .doc-table th { color: var(--gold-bright); background: rgba(240, 205, 130, 0.06); }
+
+/* ---- 天中殺の計算ページ(tenchusatsu.html、2026-10-31) ---- */
+.tcs-list { text-align: left; margin: 0 0 8px; padding-left: 1.2em; }
+.tcs-list li { font-size: 0.9rem; line-height: 1.85; color: var(--text); }
+.tcs-note { font-size: 0.78rem; line-height: 1.7; color: var(--text-sub); text-align: left; margin: 8px 0 12px; }
+.tcs-kokuyo-line { font-size: 0.82rem; line-height: 1.7; color: var(--text-sub); margin: 14px 0 0; }
+.tcs-kokuyo-box { margin: 18px 0 8px; }
+.tcs-kokuyo-label, .doc-card .tcs-kokuyo-label { font-size: 0.75rem; color: var(--gold); margin: 0 0 4px; }
+.tcs-group-link { display: block; text-decoration: none; text-align: center; box-sizing: border-box; }
+.tcs-guide { margin-top: 24px; }
+.tcs-table-narrow { min-width: 0; }
+.doc-table a { color: var(--gold-bright); display: inline-block; padding: 4px 0; }
+.tcs-nowrap { white-space: nowrap; }
+.tcs-jump { display: flex; flex-wrap: wrap; gap: 8px; margin: 4px 0 8px; }
+.doc-card .tcs-jump a { display: inline-block; padding: 8px 12px; border: 1px solid var(--border); border-radius: 999px; font-size: 0.85rem; text-decoration: none; }
+.doc-card h3.tcs-group-heading { font-size: 0.98rem; color: var(--gold-bright); margin: 24px 0 6px; scroll-margin-top: 16px; }
+.tcs-guide-heading { font-family: "Shippori Mincho", serif; font-size: 0.95rem; color: var(--gold); text-align: center; margin: 0 0 10px; }
+.tcs-group-row.is-mine th, .tcs-group-row.is-mine td { background: rgba(240, 205, 130, 0.14); }
+
+/* 2026-12-13 結果画面: 黒曜先生のひとこと・2027年の欄・番外編の畳み */
+.result-hitokoto { margin: 6px 0 4px; font-weight: 700; color: var(--gold-bright); line-height: 1.7; }
+.nenun-teaser { margin: 18px 0 6px; padding: 14px 16px; border: 1px solid rgba(255,255,255,0.14); border-radius: 12px; text-align: left; }
+.nenun-teaser .result-subhead { margin-top: 0; }
+.nenun-teaser .follow-link { margin-top: 4px; min-height: 44px; }
+.bangaihen-details > summary { cursor: pointer; min-height: 44px; display: flex; align-items: center; justify-content: center; list-style: none; color: var(--gold-bright); font-size: 0.85rem; border: 1px solid rgba(240,205,130,0.35); border-radius: 999px; padding: 0 16px; }
+.bangaihen-details > summary::-webkit-details-marker { display: none; }
+.bangaihen-details > summary::after { content: "▼"; margin-left: 0.4em; font-size: 0.75em; }
+.bangaihen-details[open] > summary::after { content: "▲"; }
+.bangaihen-details > summary:focus-visible { outline: 2px solid var(--gold-bright); outline-offset: 2px; }
+.bangaihen-details[open] > summary { margin-bottom: 8px; }
+#result-details > .result-kango { margin: 4px 0 14px; }
+.engi-link-wrap { margin: 2px 0 0; }
+#engi-link { display: inline-flex; align-items: center; min-height: 44px; padding: 0 4px; color: var(--gold-bright); font-size: 0.85rem; }
+#result-why { font-style: normal; font-size: 0.8rem; }
+.result-card > #result-daymaster-label { display: table; margin: 6px auto 10px; }

@@ -35,7 +35,7 @@
 <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Shippori+Mincho:wght@500;700;800&family=Cinzel:wght@600;700&display=swap">
 <link id="font-link" href="https://fonts.googleapis.com/css2?family=Shippori+Mincho:wght@500;700;800&family=Cinzel:wght@600;700&display=swap" rel="stylesheet" media="print">
 <noscript><link href="https://fonts.googleapis.com/css2?family=Shippori+Mincho:wght@500;700;800&family=Cinzel:wght@600;700&display=swap" rel="stylesheet"></noscript>
-<link rel="stylesheet" href="../style.css?v=20261112">
+<link rel="stylesheet" href="../style.css?v=20261213a">
 <script>
 // FORCE_LANGはscript.js側で読み取られ、初期表示言語を英語に固定する
 // (このページ専用、日本語メインサイトのscript.js呼び出しには存在しない)。
@@ -142,9 +142,18 @@ if (/[?&]r=[0-9]{3}([0-9]|x)[je]?(&|$)/.test(location.search)) {
   <!-- 結果画面 -->
   <section id="screen-result" class="screen" aria-label="Your reading">
     <div class="result-card">
-      <span class="eyebrow">RESULT</span>
+      <span id="result-eyebrow" class="eyebrow">RESULT</span>
+      <span id="result-daymaster-label" class="spinoff-type-label"></span>
       <h2 id="result-line" class="result-line"></h2>
+      <p id="result-hitokoto" class="result-hitokoto"></p>
+      <p id="result-why" class="lang-note"></p>
       <p id="result-desc" class="result-desc"></p>
+      <div id="nenun-teaser" class="nenun-teaser" hidden>
+        <h3 id="nenun-teaser-title" class="result-subhead"></h3>
+        <p id="nenun-teaser-text" class="result-desc"></p>
+        <a id="nenun-teaser-link" class="follow-link" href="../nenun.html" data-base="../">2027年の流れを詳しく読む →</a>
+        <p id="engi-link-wrap" class="engi-link-wrap"><a id="engi-link" href="../engi2027.html">2027年の天赦日・一粒万倍日の一覧を見る</a></p>
+      </div>
       <button id="result-expand-btn" class="result-expand-btn" type="button">See more (career, love, relationships...) ▼</button>
       <div id="result-details" class="result-details">
       <h3 id="subhead-work" class="result-subhead">💼 仕事・お金の傾向</h3>
@@ -189,13 +198,13 @@ if (/[?&]r=[0-9]{3}([0-9]|x)[je]?(&|$)/.test(location.search)) {
     <p class="lucky-remind"><a id="lucky-remind-link" href="#lucky-link">📔 2027年の手帳をもう一度見る ↑</a></p>
     <p class="lucky-remind"><a id="interest-paid-link" href="#" aria-live="polite">🔔 もっと詳しく知りたい方へ(準備中・タップで「興味あり」を伝える/お知らせはXで)</a></p>
     <div class="follow-links">
-      <p id="follow-label-1" class="follow-label">✨ More readings from Kokuyou-sensei</p>
+      <p id="follow-label-1" class="follow-label">✨ Read more about your type</p>
       <div class="follow-btns">
         <a id="follow-link-mynichishu" class="follow-link" href="../nichishu/" data-base="../nichishu/">Your Day-Master page (Japanese)</a>
       </div>
     </div>
-    <div class="follow-links">
-      <p id="follow-label-2" class="follow-label">🌙 黒曜先生の番外編も視てもらいなさい</p>
+    <details class="follow-links bangaihen-details">
+      <summary id="follow-label-2" class="follow-label">🌙 Side readings (Japanese)</summary>
       <div class="follow-btns">
         <a id="follow-link-kinun" class="follow-link" href="../kinun.html">金運診断</a>
         <a id="follow-link-tenshoku" class="follow-link" href="../tenshoku.html">天職診断</a>
@@ -203,7 +212,7 @@ if (/[?&]r=[0-9]{3}([0-9]|x)[je]?(&|$)/.test(location.search)) {
         <a id="follow-link-zensei" class="follow-link" href="../zensei.html">前世診断</a>
         <a id="follow-link-shugorei" class="follow-link" href="../shugorei.html">守護霊診断</a>
       </div>
-    </div>
+    </details>
   </section>
 
   <!-- 日主当てクイズ画面(招待リンク?guess=から着地。MBTI診断のType Guesser型のバイラル機能) -->
@@ -249,7 +258,7 @@ if (/[?&]r=[0-9]{3}([0-9]|x)[je]?(&|$)/.test(location.search)) {
   <footer class="site-footer">
     <p id="footer-pr">🔖 本ページの「手帳」のリンクにはアフィリエイト(広告)リンクを含みます。リンク経由の購入により、当サイトが紹介料を得る場合があります。Amazonのアソシエイトとして、Desk Animals Labは適格販売により収入を得ています。掲載商品の内容・効果を保証するものではありません。</p>
     <p id="footer-disclaimer">This reading is for entertainment purposes only. Fortune-teller "Kokuyou-sensei" is a fictional character, unrelated to any real person. It's based on BaZi (Four Pillars of Destiny) principles, and the year and month boundaries (the solar terms, such as the start of spring) are set as follows — 2004–2027: solar-term times published by the National Astronomical Observatory of Japan (NAOJ); other years: astronomical calculation of the sun's position (error up to ~15 min). Births after 11pm follow the traditional convention of using the next day's stem/branch, though this varies by school of thought. If you select a birthplace (prefecture), we adjust the time using that prefectural capital's longitude, but this is a simplified correction that does not account for the seasonal equation of time (up to about ±16 minutes). The illustrations are AI-generated, and this English text is an AI-assisted write-up/translation. It is not a substitute for a scientific assessment or a professional reading.</p>
-    <p><span id="footer-privacy">生年月日は端末の中だけで計算し、送信・保存しません。アクセス解析にGoogleアナリティクス(Cookie)を使っています。</span> <a id="footer-privacy-link" class="footer-link" href="../privacy.html">詳しくはプライバシーポリシー</a></p>
+    <p><span id="footer-privacy">生年月日は端末の中だけで計算し、送信・保存しません。アクセス解析にGoogleアナリティクス(Cookie)を使い、鑑定結果のタイプやボタンの操作などを送信しています。</span> <a id="footer-privacy-link" class="footer-link" href="../privacy.html">詳しくはプライバシーポリシー</a></p>
     <p><a id="footer-nichishu-link" class="footer-link" href="../nichishu/">日主10タイプ一覧を見る</a></p>
     <p><span id="footer-operator">運営: Desk Animals Lab / お問い合わせ:</span> <a class="footer-link" href="https://x.com/deskanimalslab" target="_blank" rel="noopener">X @deskanimalslab</a></p>
     <nav class="kk-footer-nav" aria-label="Site information">
@@ -265,6 +274,8 @@ if (/[?&]r=[0-9]{3}([0-9]|x)[je]?(&|$)/.test(location.search)) {
 
 </main>
 <script src="../analytics.js?v=20261031b"></script>
-<script src="../script.js?v=20261112b"></script>
+<script src="../koyomi.js?v=20261213a"></script>
+<script src="../nenun-data.js?v=20261213a"></script>
+<script src="../script.js?v=20261230a"></script>
 </body>
 </html>

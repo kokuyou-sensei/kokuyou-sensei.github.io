@@ -21,248 +21,7 @@ const SCRIPT_BASE = (function () {
   return './';
 })();
 
-// ===== 干支計算エンジン =====
-// 検証済み基準日: 2007-01-01 = 乙未日(60干支インデックス31)
-// 出典: 儒略日ベースの日干支計算式 (JDN+49) mod 60 の実例より逆算
-const STEMS = ['甲', '乙', '丙', '丁', '戊', '己', '庚', '辛', '壬', '癸'];
-const STEM_READING = ['きのえ', 'きのと', 'ひのえ', 'ひのと', 'つちのえ', 'つちのと', 'かのえ', 'かのと', 'みずのえ', 'みずのと'];
-const BRANCHES = ['子', '丑', '寅', '卯', '辰', '巳', '午', '未', '申', '酉', '戌', '亥'];
-const STEM_ELEMENT = ['木', '木', '火', '火', '土', '土', '金', '金', '水', '水'];
-const STEM_YINYANG = ['陽', '陰', '陽', '陰', '陽', '陰', '陽', '陰', '陽', '陰'];
-const BRANCH_READING = ['ね', 'うし', 'とら', 'う', 'たつ', 'み', 'うま', 'ひつじ', 'さる', 'とり', 'いぬ', 'い'];
-
-// 60干支(六十干支)の通し番号を、単独のstemIdx(0-9)・branchIdx(0-11)から逆算する。
-// 大運の計算で月柱を起点に60干支を1つずつ進める/戻すために必要(中国式剰余定理の簡易版、
-// 60=lcm(10,12)なのでstemIdxを起点に10ずつ足しながらbranchIdxと一致するものを探せば必ず1つに定まる)。
-function combinedGanzhiIndex(stemIdx, branchIdx) {
-  for (let k = 0; k < 6; k++) {
-    const i = stemIdx + 10 * k;
-    if (i % 12 === branchIdx) return i;
-  }
-  return 0; // 理論上到達しない(有効な干支の組み合わせなら必ず見つかる)
-}
-
-// ===== 大運(10年ごとの運気サイクル)計算用の太陽黄経エンジン(2026-09-12追加) =====
-// 節気(立春・啓蟄等の「節」12個)の正確な瞬間を求めるには、太陽の黄経が特定の角度
-// (315度=立春, 345度=啓蟄, 15度=清明...30度おき)を通過する日時を計算する必要がある。
-// Jean Meeus「Astronomical Algorithms」の低精度太陽黄経式(誤差0.01度程度、四柱推命の
-// 大運計算には十分な精度)を実装。国立天文台の暦要項(2023〜2025年の立春時刻)と照合し、
-// 誤差1〜9分程度(実用上問題ない精度)であることを検証済み。
-// (2026-10-31追記: 2004〜2027年の288節を暦要項と比べると最大約13分。表(NAOJ_SETSU)にある年は暦要項の時刻を使う)
-function normalizeDeg(x) { return ((x % 360) + 360) % 360; }
-function degToRad(x) { return x * Math.PI / 180; }
-
-// グレゴリオ暦(JST基準の年月日時分)からユリウス日を求める(標準的な天文計算式)
-function gregorianToJD(y, m, d, hourJST, minuteJST) {
-  let yy = y, mm = m;
-  if (mm <= 2) { yy -= 1; mm += 12; }
-  const A = Math.floor(yy / 100);
-  const B = 2 - A + Math.floor(A / 4);
-  const hourUT = hourJST - 9; // JST→UT(ΔTの影響は0.001度未満で無視できる)
-  const dayFrac = d + (hourUT + minuteJST / 60) / 24;
-  return Math.floor(365.25 * (yy + 4716)) + Math.floor(30.6001 * (mm + 1)) + dayFrac + B - 1524.5;
-}
-
-// Meeusの低精度太陽視黄経(度)。ユリウス日を受け取り、J2000.0からのユリウス世紀数Tで多項式展開する
-function solarApparentLongitude(jd) {
-  const T = (jd - 2451545.0) / 36525;
-  const L0 = normalizeDeg(280.46646 + 36000.76983 * T + 0.0003032 * T * T);
-  const M = normalizeDeg(357.52911 + 35999.05029 * T - 0.0001537 * T * T);
-  const Mrad = degToRad(M);
-  const C = (1.914602 - 0.004817 * T - 0.000014 * T * T) * Math.sin(Mrad)
-    + (0.019993 - 0.000101 * T) * Math.sin(2 * Mrad)
-    + 0.000289 * Math.sin(3 * Mrad);
-  const trueLon = L0 + C;
-  const Omega = 125.04 - 1934.136 * T;
-  const apparentLon = trueLon - 0.00569 - 0.00478 * Math.sin(degToRad(Omega));
-  return normalizeDeg(apparentLon);
-}
-
-// 太陽黄経が目標角度(targetDeg)に達するユリウス日を、近似日時(approxJD)から反復計算で求める。
-// 太陽黄経はほぼ一定速度(約0.9856度/日)で増加するため、数回の反復で分単位まで収束する。
-function findSolarTermJD(targetDeg, approxJD) {
-  let jd = approxJD;
-  for (let i = 0; i < 8; i++) {
-    const lon = solarApparentLongitude(jd);
-    let diff = targetDeg - lon;
-    diff = ((diff + 180) % 360 + 360) % 360 - 180;
-    jd += diff / 0.9856;
-  }
-  return jd;
-}
-
-function dayGanzhiIndex(y, m, d) {
-  const ref = Date.UTC(2007, 0, 1); // 2007-01-01 = index 31 (乙未)
-  const target = Date.UTC(y, m - 1, d);
-  const diff = Math.round((target - ref) / 86400000);
-  return (((31 + diff) % 60) + 60) % 60;
-}
-
-// 23時以降(遅子時)は日柱の計算上、翌日の干支を用いる(四柱推命の伝統的な取り扱い、諸説あり)
-function dayGanzhiIndexForHour(y, m, d, hour) {
-  if (hour !== null && hour >= 23) {
-    const next = new Date(Date.UTC(y, m - 1, d));
-    next.setUTCDate(next.getUTCDate() + 1);
-    return dayGanzhiIndex(next.getUTCFullYear(), next.getUTCMonth() + 1, next.getUTCDate());
-  }
-  return dayGanzhiIndex(y, m, d);
-}
-
-// 五鼠遁: 日干グループ(0:甲己 1:乙庚 2:丙辛 3:丁壬 4:戊癸)ごとの子時の干インデックス
-const RAT_START_STEM = [0, 2, 4, 6, 8]; // 甲丙戊庚壬
-
-function hourGanzhi(dayStemIdx, hour) {
-  const group = dayStemIdx % 5;
-  // 子時=23:00-00:59を0とし、以後2時間ごとに丑,寅...と進む
-  const branchPos = Math.floor((hour + 1) / 2) % 12;
-  const stemIdx = (RAT_START_STEM[group] + branchPos) % 10;
-  return { stem: STEMS[stemIdx], branch: BRANCHES[branchPos] };
-}
-
-// ===== 年柱・月柱: 節入り(太陽黄経)で判定(2026-10-31、近似日付から切り替え) =====
-// 以前は立春=2/4・各節=固定の月日・0時切り替えの近似で、約1.3%(1925〜2030年の総当たりで
-// 1,035/77,432)の年柱・月柱が誤っていた(例: 1984-02-04は甲子年としていたが、1984年の立春は
-// 2/5 0:19 JSTなので正しくは癸亥年)。
-// 年の境目=太陽黄経315度(立春)、月の境目=315度から30度ごと(節)。判定に使う時刻は
-// 出生地補正(地方時)をかける前のJST(節入りは絶対時刻のため)。
-// 表(NAOJ_SETSU)にある年は国立天文台 暦要項の時刻(中央標準時)を使い、表にない年は
-// Meeusの太陽黄経(findSolarTermJD、誤差は十数分以内)で求める。
-
-// 12節の太陽黄経と、Meeusの反復計算の初期値に使うおおよその月日(小寒から暦順)
-const SETSU_DEG = [285, 315, 345, 15, 45, 75, 105, 135, 165, 195, 225, 255];
-const SETSU_APPROX_MD = [[1, 6], [2, 4], [3, 6], [4, 5], [5, 6], [6, 6], [7, 7], [8, 8], [9, 8], [10, 8], [11, 7], [12, 7]];
-// 節の順番(小寒=0〜大雪=11)→月支の並び(寅=0始まり)。小寒は丑月(11)、立春は寅月(0)
-const SETSU_MONTH_POS = [11, 0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10];
-
-// 国立天文台 暦要項「二十四節気および雑節」の12節(小寒・立春・啓蟄・清明・立夏・芒種・
-// 小暑・立秋・白露・寒露・立冬・大雪)。各要素は "MMDDhhmm"(中央標準時=JST)
-// 出典: https://eco.mtk.nao.ac.jp/koyomi/yoko/2024/rekiyou242.html 等(年ごとのrekiyouYY2.html。
-// 2001〜2003年のページは公開されていない)。
-// 【追加手順】新しい年の暦要項(https://eco.mtk.nao.ac.jp/koyomi/yoko/YYYY/rekiyouYY2.html)から、
-// 12節の日時を小寒→大雪の順に "MMDDhhmm" で並べた1行を下に追加する。同じ年の立春は
-// spinoff-common.js の SPINOFF_NAOJ_RISSHUN にも追加する(スピンオフ5本の年柱用)。
-// 読み込み時に12個そろっているか・Meeusとの差が30分以内かを確かめ、外れた年はMeeusに切り替える。
-const NAOJ_SETSU = {
-  2004: '01060919 02042056 03051456 04041943 05051302 06051714 07070331 08071320 09071613 10080749 11071059 12070349',
-  2005: '01051503 02040243 03052045 04050134 05051853 06052302 07070917 08071903 09072157 10081333 11071642 12070933',
-  2006: '01052047 02040827 03060229 04050715 05060031 06060437 07071451 08080041 09080339 10081921 11072235 12071527',
-  2007: '01060240 02041418 03060818 04051305 05060620 06061027 07072042 08080631 09080929 10090112 11080424 12072114',
-  2008: '01060825 02042000 03051359 04041846 05051203 06051612 07070227 08071216 09071514 10080657 11071011 12070302',
-  2009: '01051414 02040150 03051948 04050034 05051751 06052159 07070813 08071801 09072058 10081240 11071556 12070852',
-  2010: '01052009 02040748 03060146 04050630 05052344 06060349 07071402 08072349 09080245 10081826 11072142 12071438',
-  2011: '01060155 02041333 03060730 04051212 05060523 06060927 07071942 08080533 09080834 10090019 11080335 12072029',
-  2012: '01060744 02041922 03051321 04041806 05051120 06051526 07070141 08071131 09071429 10080612 11070926 12070219',
-  2013: '01051334 02040113 03051915 04050002 05051718 06052123 07070735 08071720 09072016 10081158 11071514 12070809',
-  2014: '01051924 02040703 03060102 04050547 05052259 06060303 07071315 08072302 09080201 10081748 11072107 12071404',
-  2015: '01060121 02041258 03060656 04051139 05060453 06060858 07071912 08080501 09080800 10082343 11080259 12071953',
-  2016: '01060708 02041846 03051244 04041728 05051042 06051449 07070103 08071053 09071351 10080533 11070848 12070141',
-  2017: '01051256 02040034 03051833 04042317 05051631 06052037 07070651 08071640 09071939 10081122 11071438 12070733',
-  2018: '01051849 02040628 03060028 04050513 05052225 06060229 07071242 08072231 09080130 10081715 11072032 12071326',
-  2019: '01060039 02041214 03060610 04051051 05060403 06060806 07071821 08080413 09080717 10082306 11080224 12071918',
-  2020: '01060630 02041803 03051157 04041638 05050951 06051358 07070014 08071006 09071308 10080455 11070814 12070109',
-  2021: '01051223 02032359 03051754 04042235 05051547 06051952 07070605 08071554 09071853 10081039 11071359 12070657',
-  2022: '01051814 02040551 03052344 04050420 05052126 06060126 07071138 08072129 09080032 10081622 11071945 12071246',
-  2023: '01060005 02041143 03060536 04051013 05060319 06060718 07071731 08080323 09080627 10082216 11080136 12071833',
-  2024: '01060549 02041727 03051123 04041602 05050910 06051310 07062320 08070909 09071211 10080400 11070720 12070017',
-  2025: '01051133 02032310 03051707 04042149 05051457 06051857 07070505 08071452 09071752 10080941 11071304 12070605',
-  2026: '01051723 02040502 03052259 04050340 05052049 06060048 07071057 08072043 09072341 10081529 11071852 12071153',
-  2027: '01052310 02041046 03060440 04050917 05060225 06060626 07071637 08080227 09080528 10082117 11080039 12071738',
-};
-
-// ある西暦年の12節の瞬間(ユリウス日)。年ごとにメモ化する。
-// fromTable: 暦要項の表の時刻を使ったか(注記の判定幅を変えるため)
-const SETSU_TABLE_MAX_DIFF_MIN = 30; // 表の書き間違い検知: Meeusとの差がこれを超えたら表を使わない
-const setsuCache = {};
-function setsuOfYear(year) {
-  if (setsuCache[year]) return setsuCache[year];
-  const calc = SETSU_DEG.map((deg, k) => {
-    const [am, ad] = SETSU_APPROX_MD[k];
-    return findSolarTermJD(deg, gregorianToJD(year, am, ad, 12, 0));
-  });
-  let tableJD = null;
-  if (NAOJ_SETSU[year]) {
-    const items = NAOJ_SETSU[year].split(' ');
-    const jds = items.map((s) => (/^\d{8}$/.test(s)
-      ? gregorianToJD(year, Number(s.slice(0, 2)), Number(s.slice(2, 4)), Number(s.slice(4, 6)), Number(s.slice(6, 8)))
-      : NaN));
-    const valid = jds.length === 12 && jds.every((jd, k) => Math.abs(jd - calc[k]) * 1440 <= SETSU_TABLE_MAX_DIFF_MIN);
-    if (valid) tableJD = jds;
-    else console.warn(`NAOJ_SETSU ${year}: 12個そろっていないか、Meeusとの差が${SETSU_TABLE_MAX_DIFF_MIN}分を超えています。この年は天文計算で判定します。`);
-  }
-  const list = calc.map((jd, k) => ({ jd: tableJD ? tableJD[k] : jd, year, k, fromTable: !!tableJD }));
-  setsuCache[year] = list;
-  return list;
-}
-
-// ユリウス日jdの直前(jd以下)と直後の節を返す。yearはjdのおおよその西暦年
-function setsuAround(jd, year) {
-  const all = setsuOfYear(year - 1).concat(setsuOfYear(year), setsuOfYear(year + 1));
-  for (let i = all.length - 1; i > 0; i--) {
-    if (all[i].jd <= jd) return { prev: all[i], next: all[i + 1] };
-  }
-  return { prev: all[0], next: all[1] };
-}
-
-// JSTの年月日時分から、年柱・月柱を決める節を求める。
-// 返り値: { effYear: 立春基準の年, monthPos: 寅=0〜丑=11 }
-function pillarSetsu(y, m, d, hour, minute) {
-  const jd = gregorianToJD(y, m, d, hour, minute);
-  const prev = setsuAround(jd, y).prev;
-  // 小寒(k=0)〜立春前は前年扱い。それ以外は節の属する年がそのまま立春基準の年
-  const effYear = prev.k === 0 ? prev.year - 1 : prev.year;
-  return { effYear, monthPos: SETSU_MONTH_POS[prev.k] };
-}
-
-// 節入りの境目にかかる生まれかを判定する。かかる場合は { k: 節の番号(小寒=0〜大雪=11), timeUnknown }、
-// かからなければnull。時刻不明なら「生まれた日(JST)に節入りがある」、時刻ありなら
-// 「節入りの前後◯分以内」(表にある年は暦要項の時刻なので±15分、表にない年はMeeusの誤差を見込んで±30分)。
-// 分→日の換算は 分 / 1440。
-const SETSU_NEAR_MIN_TABLE = 15;
-const SETSU_NEAR_MIN_CALC = 30;
-function setsuNearInfo(y, m, d, hour, minute) {
-  if (hour === null) {
-    const dayStart = gregorianToJD(y, m, d, 0, 0);
-    const dayEnd = dayStart + 1;
-    const hit = setsuOfYear(y).find((s) => s.jd >= dayStart && s.jd < dayEnd);
-    return hit ? { k: hit.k, timeUnknown: true } : null;
-  }
-  const jd = gregorianToJD(y, m, d, hour, minute);
-  const around = setsuAround(jd, y);
-  for (const s of [around.prev, around.next]) {
-    const limitDays = (s.fromTable ? SETSU_NEAR_MIN_TABLE : SETSU_NEAR_MIN_CALC) / 1440;
-    if (Math.abs(jd - s.jd) <= limitDays) return { k: s.k, timeUnknown: false };
-  }
-  return null;
-}
-
-// 五虎遁: 年干グループ(0:甲己 1:乙庚 2:丙辛 3:丁壬 4:戊癸)ごとの寅月の干インデックス
-const TIGER_START_STEM = [2, 4, 6, 8, 0]; // 丙戊庚壬甲
-const MONTH_BRANCH_ORDER = ['寅', '卯', '辰', '巳', '午', '未', '申', '酉', '戌', '亥', '子', '丑'];
-
-// y/m/d/hourは日柱・時柱用(出生地補正後)の値。jstは年柱・月柱用の補正前JST
-// { y, m, d, hour, minute }(hourはnull可)。省略時はy/m/d/hourをそのまま使う。
-// 時刻不明のときは正午(12:00 JST)で年柱・月柱を判定する。
-function computeFourPillars(y, m, d, hour, jst) {
-  const h = (hour === undefined || hour === null || isNaN(hour)) ? null : hour;
-  const dayIdx = dayGanzhiIndexForHour(y, m, d, h);
-  const src = jst || { y, m, d, hour: h, minute: 0 };
-  const srcHour = (src.hour === undefined || src.hour === null || isNaN(src.hour)) ? null : src.hour;
-  const srcMin = srcHour === null ? 0 : (src.minute || 0);
-  const setsu = pillarSetsu(src.y, src.m, src.d, srcHour === null ? 12 : srcHour, srcHour === null ? 0 : srcMin);
-  const yearIdx = (((setsu.effYear - 1984) % 60) + 60) % 60; // 1984年 = 甲子(index0)
-  const monthStemIdx = (TIGER_START_STEM[(yearIdx % 10) % 5] + setsu.monthPos) % 10;
-  const result = {
-    day: { stem: STEMS[dayIdx % 10], branch: BRANCHES[dayIdx % 12], stemIdx: dayIdx % 10 },
-    year: { stem: STEMS[yearIdx % 10], branch: BRANCHES[yearIdx % 12] },
-    month: { stem: STEMS[monthStemIdx], branch: MONTH_BRANCH_ORDER[setsu.monthPos] },
-    hour: null,
-    nearSetsu: setsuNearInfo(src.y, src.m, src.d, srcHour, srcMin),
-  };
-  if (h !== null) {
-    result.hour = hourGanzhi(dayIdx % 10, h);
-  }
-  return result;
-}
+// 干支・節入り・四柱の計算は koyomi.js(先に読み込む)。
 
 // ===== 大運(10年ごとの運気サイクル)計算 =====
 // 伝統的な四柱推命のルール: 年干が陽干(甲丙戊庚壬)の男性・陰干(乙丁己辛癸)の女性は「順行」、
@@ -433,7 +192,7 @@ function buildBackgroundText(pillars) {
     const hStemIdx = STEMS.indexOf(pillars.hour.stem);
     parts.push(`人に見せない内面や、歳を重ねてから強まる部分には、${STEM_FLAVOR[hStemIdx]}気が表れてくるはずよ。`);
   } else {
-    parts.push('生まれた時刻まで教えてもらえると、内面や晩年の傾向までもっと詳しく見えてくるわ。気になるなら、時刻も入れてもう一度占ってごらんなさい。');
+    parts.push('生まれた時刻がわかると、内面や晩年の傾向まで読めます(時刻と性別は入力欄の「任意」から)。');
   }
   return parts.join('');
 }
@@ -500,17 +259,17 @@ const UI_TEXT = {
     startLeadHtml: '占い師「黒曜先生」が、あなたの本質を<span class="accent">一言で言い切ります。</span><br>怖がらせることは言いません。',
     nichishuLink: '📖 占う前に、10タイプの結果例を見る',
     labelBirthdate: '生年月日を入力',
-    labelBirthtime: '生まれた時刻(わかれば)',
-    labelBirthplace: '生まれた場所(わかれば)',
+    labelBirthtime: '生まれた時刻(わからなくても、多くの場合は日主は変わりません)',
+    labelBirthplace: '生まれた場所(時刻を入れた時だけ使います)',
     birthplacePlaceholder: '選択しない',
-    labelGender: '性別(わかれば・大運の計算に使用)',
+    labelGender: '性別(大運の計算に使います)',
     genderOptionNone: '選択しない',
     genderOptionMale: '男性',
     genderOptionFemale: '女性',
     subheadDayun: '🔄 大運(10年ごとの運気の巡り)',
     dayunIntro: (years, months, forward) => `${years}歳${months}ヶ月から、${forward ? '月柱を起点に干支を1つずつ進めながら' : '月柱を起点に干支を1つずつ遡りながら'}、10年ごとに運気の基調が変わっていくわ。`,
     dayunAgeLabel: (age) => `${age}歳〜`,
-    dayunHint: '性別も入れると、10年ごとの運気の流れ「大運」まで見えるようになるわ。気になるなら、性別も入れてもう一度占ってごらんなさい。',
+    dayunHint: '性別を入れると、10年ごとの運気の流れ「大運」も出ます。',
     optionalBadge: '任意',
     startBtn: '占ってもらう ✦',
     startSub: '生年月日から、あなたの核となる気質を鑑定します。生まれた時刻まで入れると、より詳しい鑑定になります',
@@ -537,6 +296,12 @@ const UI_TEXT = {
     setsuNames: ['小寒', '立春', '啓蟄', '清明', '立夏', '芒種', '小暑', '立秋', '白露', '寒露', '立冬', '大雪'],
     setsuNote: (name, isRisshun, timeUnknown) => `メインのタイプ(日主)は変わらないわ。「生まれ持った背景」の一部と大運は、${name}の境目にあたるため、前後どちらの月にもなりうるの。${isRisshun ? '立春なので、生まれ年(と大運の順行・逆行)も同じよ。' : ''}${timeUnknown ? '生まれた時刻を入れるとはっきりするわ。' : ''}`,
     adviceLabel: '【黒曜先生からひとこと】',
+    eyebrowResult: '鑑定結果',
+    dayMasterLabel: (stem, reading) => `生まれた日の干(日主):${stem}(${reading})`,
+    resultHeadline: (title, shared) => shared ? `この人は〈${title}〉タイプ` : `あなたは〈${title}〉タイプ`,
+    hitokotoLabel: '黒曜先生の見立て:',
+    resultWhy: '四柱推命では、生まれた日の干(日主)をその人の芯として読みます。',
+    nenunTeaserTitle: (title) => `📅 2027年のあなた:〈${title}〉`,
     luckyLabel: '📔 縁起のいい日が載った2027年の手帳',
     luckySeeMore: (name) => `${name}を見てみる`,
     shareBtn: 'Xでシェア ✦',
@@ -550,21 +315,21 @@ const UI_TEXT = {
     luckyRemindText: '📔 2027年の手帳をもう一度見る ↑',
     resultExpandText: '続きを見る(仕事・恋愛・人間関係など) ▼',
     interestLinkText: '🔔 もっと詳しく知りたい方へ(準備中・タップで「興味あり」を伝える/お知らせはXで)',
-    interestThanksText: '「興味あり」を受け取りました。ありがとうございます。準備ができたらX(@deskanimalslab)でお知らせします🔔',
-    followLabel1: '✨ もっと黒曜先生に視てもらいなさい',
+    interestThanksText: '「興味あり」を受け取りました。ありがとうございます。準備ができたらX(@kokuyou_sensei)でお知らせします🔔',
+    followLabel1: '✨ あなたのタイプをもっと読む',
     followLinkMyNichishu: 'あなたの日主のページ',
-    followLabel2: '🌙 一つの日主だけじゃ、あなたの全部は見えないのよ',
+    followLabel2: '🌙 番外編(2027年・金運・天職・前世・守護霊)',
     followLinkKinun: '金運診断',
     followLinkTenshoku: '天職診断',
     followLinkNenun: '2027年の運勢',
     followLinkZensei: '前世診断',
     followLinkShugorei: '守護霊診断',
     footerPr: '🔖 本ページの「手帳」のリンクにはアフィリエイト(広告)リンクを含みます。リンク経由の購入により、当サイトが紹介料を得る場合があります。Amazonのアソシエイトとして、Desk Animals Labは適格販売により収入を得ています。掲載商品の内容・効果を保証するものではありません。',
-    footerDisclaimer: '本診断はエンタメ目的のコンテンツです。占い師「黒曜先生」は架空のキャラクターであり、実在の人物とは関係ありません。四柱推命の考え方をベースにしていますが、生まれ年・生まれ月の区切り(立春などの節入り)は、2004〜2027年は国立天文台が公開している暦要項の時刻、それ以外の年は太陽の位置の天文計算(誤差は十数分程度)で判定しています。夜23時以降に生まれた方は、生まれた日の干支を翌日のものとして扱う昔ながらの考え方を採用していますが、これは流派によって扱いが異なる点にご留意ください。出生地(都道府県)を選ぶと、県庁所在地の経度から時刻を補正しますが、季節による誤差(均時差、最大±16分程度)は計算に含めていない簡易補正です。鑑定の文章はAIを使って作成し、運営者が確認しています。挿絵はAI画像生成、英語版はAIによる翻訳です。科学的な診断や実際の鑑定に代わるものではありません。',
+    footerDisclaimer: '本診断はエンタメ目的のコンテンツです。占い師「黒曜先生」は架空のキャラクターであり、実在の人物とは関係ありません。四柱推命の考え方をベースにしていますが、生まれ年・生まれ月の区切り(立春などの節入り)は、2004〜2027年は国立天文台が公開している暦要項の時刻、それ以外の年は太陽の位置の天文計算(誤差は十数分程度)で判定しています。夜23時以降に生まれた方は、生まれた日の干支を翌日のものとして扱う昔ながらの考え方を採用していますが、これは流派によって扱いが異なる点にご留意ください。出生地(都道府県)を選ぶと、県庁所在地の経度から時刻を補正しますが、季節による誤差(均時差、最大±16分程度)は計算に含めていない簡易補正です。1948〜1951年の夏時間(サマータイム)の期間に生まれた方は、入力した時刻から1時間戻して計算します。鑑定の文章はAIを使って作成し、運営者が確認しています。挿絵はAI画像生成、英語版はAIによる翻訳です。科学的な診断や実際の鑑定に代わるものではありません。',
     transparencyTitle: '🔮 この鑑定が、他の占いと違うところ',
     transparencyBody: '多くの占いは、生年月日から一つの運勢だけを告げるものよ。でも私は、あなたの本質・仕事・恋愛・人間関係・アドバイスの5つを、それぞれ別々に見立てているの。四柱推命でいう「日主(にっしゅ)」——生まれた日の十干を軸にして、あなたという木がどんな形をしているかを読み解いているのよ。',
     transparencyNote: '占いは当てるためのものじゃなく、自分を見つめ直すきっかけにしてほしいの。生まれ年と生まれ月の区切り(節入り)は、2004〜2027年は国立天文台が公開している暦要項の時刻、それ以外の年は太陽の位置の天文計算(誤差は十数分程度)で判定しているわ。あなたの生年月日はどこにも残さない——それだけは約束する。',
-    footerPrivacy: '生年月日は端末の中だけで計算し、送信・保存しません。アクセス解析にGoogleアナリティクス(Cookie)を使っています。',
+    footerPrivacy: '生年月日は端末の中だけで計算し、送信・保存しません。アクセス解析にGoogleアナリティクス(Cookie)を使い、鑑定結果のタイプやボタンの操作などを送信しています。',
     footerPrivacyLink: '詳しくはプライバシーポリシー',
     optionalSummary: '生まれた時刻・場所・性別も入れる(任意・より詳しく)',
     footerNichishuLink: '10タイプの結果例を見る',
@@ -623,6 +388,12 @@ const UI_TEXT = {
     setsuNames: ['Minor Cold', 'Start of Spring', 'Awakening of Insects', 'Clear and Bright', 'Start of Summer', 'Grain in Ear', 'Minor Heat', 'Start of Autumn', 'White Dew', 'Cold Dew', 'Start of Winter', 'Major Snow'],
     setsuNote: (name, isRisshun, timeUnknown) => `Your main type (Day Master) doesn't change. Part of "What Shaped You" and your Da Yun cycles fall right on the ${name} boundary, so they could belong to either the earlier or the later month.${isRisshun ? ' Because this is the Start of Spring, the same goes for your birth year (and whether your Da Yun runs forward or backward).' : ''}${timeUnknown ? ' Add your birth time and it becomes clear.' : ''}`,
     adviceLabel: '【A word from Kokuyou-sensei】',
+    eyebrowResult: 'RESULT',
+    dayMasterLabel: (stem, reading) => `Day Master (the stem of your birth day): ${stem} (${reading})`,
+    resultHeadline: null,
+    hitokotoLabel: '',
+    resultWhy: 'In Four Pillars, the stem of the day you were born (your Day Master) is read as your core self.',
+    nenunTeaserTitle: null,
     luckyLabel: "🔮 Kokuyou-sensei's Lucky Pick",
     luckySeeMore: (name) => `Shop ${name}`,
     shareBtn: 'Share on X ✦',
@@ -636,21 +407,21 @@ const UI_TEXT = {
     luckyRemindText: '🎁 See the Lucky Pick Again ↑',
     resultExpandText: 'See more (career, love, relationships...) ▼',
     interestLinkText: '🔔 Want an even deeper reading? (Coming soon — tap to say you are interested / updates on X)',
-    interestThanksText: "Got it — thanks for letting us know you're interested! Updates will be posted on X (@deskanimalslab) 🔔",
-    followLabel1: '✨ More readings from Kokuyou-sensei',
+    interestThanksText: "Got it — thanks for letting us know you're interested! Updates will be posted on X (@kokuyou_sensei, in Japanese) 🔔",
+    followLabel1: '✨ Read more about your type',
     followLinkMyNichishu: 'Your Day-Master page (Japanese)',
-    followLabel2: "🌙 One day-master alone won't show you everything",
+    followLabel2: "🌙 Side readings (Japanese)",
     followLinkKinun: 'Money Luck Reading (Japanese)',
     followLinkTenshoku: 'Career Calling Reading (Japanese)',
     followLinkNenun: '2027 Fortune Reading (Japanese)',
     followLinkZensei: 'Past Life Reading (Japanese)',
     followLinkShugorei: 'Guardian Spirit Reading (Japanese)',
     footerPr: '🔖 The "Lucky Item" links on this page include affiliate links. Purchases made through them may earn this site a referral fee. As an Amazon Associate, Desk Animals Lab earns from qualifying purchases. We do not guarantee any luck-bringing effect from the items listed.',
-    footerDisclaimer: "This reading is for entertainment purposes only. Fortune-teller \"Kokuyou-sensei\" is a fictional character, unrelated to any real person. It's based on BaZi (Four Pillars of Destiny) principles, and the year and month boundaries (the solar terms, such as the start of spring) are set as follows — 2004–2027: solar-term times published by the National Astronomical Observatory of Japan (NAOJ); other years: astronomical calculation of the sun's position (error up to ~15 min). Births after 11pm follow the traditional convention of using the next day's stem/branch, though this varies by school of thought. If you select a birthplace (prefecture), we adjust the time using that prefectural capital's longitude, but this is a simplified correction that does not account for the seasonal equation of time (up to about ±16 minutes). The reading text is written with AI and checked by the operator; the illustrations are AI-generated, and the English version is an AI translation. It is not a substitute for a scientific assessment or a professional reading.",
+    footerDisclaimer: "This reading is for entertainment purposes only. Fortune-teller \"Kokuyou-sensei\" is a fictional character, unrelated to any real person. It's based on BaZi (Four Pillars of Destiny) principles, and the year and month boundaries (the solar terms, such as the start of spring) are set as follows — 2004–2027: solar-term times published by the National Astronomical Observatory of Japan (NAOJ); other years: astronomical calculation of the sun's position (error up to ~15 min). Births after 11pm follow the traditional convention of using the next day's stem/branch, though this varies by school of thought. If you select a birthplace (prefecture), we adjust the time using that prefectural capital's longitude, but this is a simplified correction that does not account for the seasonal equation of time (up to about ±16 minutes). If you were born during Japan's daylight saving time (1948–1951), we subtract one hour from the time you enter. The reading text is written with AI and checked by the operator; the illustrations are AI-generated, and the English version is an AI translation. It is not a substitute for a scientific assessment or a professional reading.",
     transparencyTitle: "🔮 What makes this reading different",
     transparencyBody: 'Most fortune-telling sites give you a single, generic reading. This one breaks it into five separate readings — your core nature, career, love, relationships, and advice — each read independently. It\'s built around your "Day Master" in BaZi (Four Pillars of Destiny): the heavenly stem of the day you were born, which shapes what kind of tree you are.',
     transparencyNote: "This isn't meant to predict your future — it's meant to give you something to reflect on. Your year and month boundaries (solar terms) use, for 2004–2027, the solar-term times published by NAOJ (National Astronomical Observatory of Japan), and for other years an astronomical calculation of the sun's position (error up to ~15 min). And your birth date is never stored anywhere, full stop.",
-    footerPrivacy: "Your birth date is calculated only on your device and is never sent or stored. We use Google Analytics (cookies) to measure traffic.",
+    footerPrivacy: "Your birth date is calculated only on your device and is never sent or stored. We use Google Analytics (cookies), which receives your result type and button clicks, among other usage data.",
     footerPrivacyLink: 'Privacy Policy (Japanese)',
     optionalSummary: 'Add birth time, place & sex (optional, for a deeper reading)',
     footerNichishuLink: 'Browse the 10 Day-Master Types (Japanese)',
@@ -767,6 +538,23 @@ function solarTimeCorrectionMinutes(longitude) {
 
 // 出生地補正込みで、日主・時柱計算に使う実効的な年月日・時・分を求める。
 // 補正の結果、日付が前後にずれる場合(未明生まれ+西日本など)は年月日も繰り上げ/繰り下げる。
+// 1948〜1951年の日本の夏時間(サマータイム)。母子手帳などの時刻は1時間進んでいるので、
+// 計算の前に1時間戻して日本標準時にする(5〜9月の各期間。境目の日の細かい時刻までは見ない簡易補正)。
+const JAPAN_DST_PERIODS = [
+  [1948, 5, 2, 9, 11], [1949, 4, 3, 9, 10], [1950, 5, 7, 9, 9], [1951, 5, 6, 9, 8],
+];
+function isJapanDST(y, m, d) {
+  const p = JAPAN_DST_PERIODS.find(r => r[0] === y);
+  if (!p) return false;
+  const v = m * 100 + d;
+  return v >= p[1] * 100 + p[2] && v <= p[3] * 100 + p[4];
+}
+function applyJapanDST(y, m, d, hour, minute) {
+  if (hour === null || !isJapanDST(y, m, d)) return { y, m, d, hour, minute };
+  const dt = new Date(Date.UTC(y, m - 1, d, hour, minute) - 3600000);
+  return { y: dt.getUTCFullYear(), m: dt.getUTCMonth() + 1, d: dt.getUTCDate(), hour: dt.getUTCHours(), minute: dt.getUTCMinutes() };
+}
+
 function applyBirthplaceCorrection(y, m, d, hour, minute, longitude) {
   if (longitude === null || longitude === undefined || isNaN(longitude)) {
     return { y, m, d, hour, minute };
@@ -896,11 +684,12 @@ function startDivination() {
   showScreen('screen-loading');
   setTimeout(() => {
     try {
-      let by = Number(y), bm = Number(m), bd = Number(d), bh = hour, bMin = minute;
+      const std = applyJapanDST(Number(y), Number(m), Number(d), hour, minute);
+      let by = std.y, bm = std.m, bd = std.d, bh = std.hour, bMin = std.minute;
       // 年柱・月柱・大運の節入り判定は補正前のJSTで行う(節入りは絶対時刻のため)
-      const jst = { y: by, m: bm, d: bd, hour, minute };
+      const jst = { y: by, m: bm, d: bd, hour: bh, minute: bMin };
       if (hour !== null && longitude !== null) {
-        const corrected = applyBirthplaceCorrection(by, bm, bd, hour, minute, longitude);
+        const corrected = applyBirthplaceCorrection(by, bm, bd, bh, bMin, longitude);
         by = corrected.y; bm = corrected.m; bd = corrected.d; bh = corrected.hour; bMin = corrected.minute;
       }
       renderResult(by, bm, bd, bh, bMin, gender, jst);
@@ -1055,6 +844,24 @@ function renderDailyFortune() {
   }
 }
 
+// 結果画面の「2027年のあなた」(2026-12-13〜)。番外編の2027年の運勢と同じ日主で、手帳に書く月まで出す。
+// 自分の結果なら日支も分かるので ?dm=<干><支> で本人の結果として開き、共有URL(日支なし)ならタイプ別ページへ。
+function renderNenunTeaser(pillars, t) {
+  const box = $('nenun-teaser');
+  if (!box) return;
+  const nenun = (typeof NENUN_DATA !== 'undefined') ? NENUN_DATA.find(n => n.stem === pillars.day.stem) : null;
+  if (LANG !== 'ja' || !nenun || !t.nenunTeaserTitle) { box.hidden = true; return; }
+  $('nenun-teaser-title').textContent = t.nenunTeaserTitle(nenun.title);
+  $('nenun-teaser-text').textContent = nenun.months;
+  const link = $('nenun-teaser-link');
+  const base = link.dataset.base || '';
+  const branchIdx = BRANCHES.indexOf(pillars.day.branch);
+  link.setAttribute('href', branchIdx >= 0
+    ? `${base}nenun.html?dm=${pillars.day.stemIdx}${String(branchIdx).padStart(2, '0')}`
+    : `${base}nenun/${STEM_SLUG[pillars.day.stemIdx]}.html`);
+  box.hidden = false;
+}
+
 function applyResult(pillars, dayYun) {
   const t = UI_TEXT[LANG];
   const type = getDayMasterType(pillars.day.stemIdx);
@@ -1063,7 +870,13 @@ function applyResult(pillars, dayYun) {
   const myNichishuLink = $('follow-link-mynichishu');
   if (myNichishuLink) myNichishuLink.setAttribute('href', (myNichishuLink.dataset.base || 'nichishu/') + STEM_SLUG[pillars.day.stemIdx] + '.html');
 
-  $('result-line').textContent = type.line;
+  $('result-daymaster-label').textContent = t.dayMasterLabel(pillars.day.stem, (LANG === 'en' ? STEM_READING_EN : STEM_READING)[pillars.day.stemIdx]);
+  $('result-line').textContent = t.resultHeadline ? t.resultHeadline(type.title, isSharedView) : type.line;
+  const hitokotoEl = $('result-hitokoto');
+  hitokotoEl.textContent = LANG === 'ja' ? `${t.hitokotoLabel}「${type.shareFlaw}」` : '';
+  hitokotoEl.hidden = LANG !== 'ja';
+  $('result-why').textContent = t.resultWhy;
+  renderNenunTeaser(pillars, t);
   // 相性メモ(日本語版だけ。要素はJSで作るので英語版のDOMには影響しない)。相手の日主ページへのリンク付き
   let kangoEl = $('result-kango');
   if (LANG === 'ja') {
@@ -1071,15 +884,16 @@ function applyResult(pillars, dayYun) {
       kangoEl = document.createElement('p');
       kangoEl.id = 'result-kango';
       kangoEl.className = 'result-kango';
-      $('result-line').insertAdjacentElement('afterend', kangoEl);
+      $('result-details').insertAdjacentElement('afterbegin', kangoEl);
     }
     const p = kangoPartnerIdx(pillars.day.stemIdx);
     const a = document.createElement('a');
     a.href = (myNichishuLink && myNichishuLink.dataset.base || 'nichishu/') + STEM_SLUG[p] + '.html';
     a.textContent = STEMS[p] + '(' + DAY_MASTER_TYPES[p].title + ')';
     kangoEl.replaceChildren(t.kangoLabel, a, t.kangoSuffix);
+    kangoEl.hidden = false;
   } else if (kangoEl) {
-    kangoEl.remove();
+    kangoEl.hidden = true;
   }
   $('result-desc').textContent = type.desc;
   $('result-work').textContent = type.work;
@@ -1393,6 +1207,7 @@ function applyLangUI() {
   // (MBTI診断と同じ方針。米国タグ未取得のまま英語でAmazon Associateを名乗らないため、2026-10-13)
   $('lucky-link').hidden = LANG === 'en';
   $('lucky-remind-link').parentNode.hidden = LANG === 'en';
+  $('result-eyebrow').textContent = t.eyebrowResult;
   $('footer-pr').hidden = LANG === 'en';
   document.documentElement.lang = LANG;
   // 結果画面が表示中に切り替えた場合、鑑定結果(言語依存のテキスト)を再計算してから再描画する
@@ -1601,5 +1416,8 @@ document.addEventListener('click', (e) => {
 $('result-expand-btn').addEventListener('click', () => {
   $('result-details').classList.add('expanded');
   $('result-expand-btn').classList.add('expanded');
+  const kango = $('result-kango');
+  const first = (kango && !kango.hidden) ? kango : $('subhead-work');
+  if (first) { first.setAttribute('tabindex', '-1'); first.focus(); }
   if (typeof gtag === 'function') gtag('event', 'result_expand_click');
 });
